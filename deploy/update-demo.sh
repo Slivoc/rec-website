@@ -3,6 +3,7 @@ set -euo pipefail
 
 app_dir=/srv/rec-website
 backup_dir=/var/backups/rec-website
+demo_hostname=rec-demo.sproutt.io
 timestamp="$(date -u +%Y%m%d_%H%M%S)"
 
 cd "$app_dir"
@@ -33,8 +34,12 @@ systemctl daemon-reload
 systemctl restart rec-website
 systemctl reload nginx
 
-curl --fail --silent --show-error --head http://127.0.0.1/en >/dev/null
-curl --fail --silent --show-error --head http://127.0.0.1/it >/dev/null
+curl --fail --silent --show-error --head \
+    --resolve "$demo_hostname:443:127.0.0.1" \
+    "https://$demo_hostname/en" >/dev/null
+curl --fail --silent --show-error --head \
+    --resolve "$demo_hostname:443:127.0.0.1" \
+    "https://$demo_hostname/it" >/dev/null
 
 echo "REC demo updated to $(git rev-parse --short HEAD)."
 echo "Database backup: $backup_dir/rec_website_${timestamp}.dump"
