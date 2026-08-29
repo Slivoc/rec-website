@@ -46,6 +46,16 @@ tables, including the internal shared task list, without removing existing data.
 
 The application reads `DATABASE_URL` from `.env`. PostgreSQL is required for local development, demos, testing, and deployment. Do not use the SQLite fallback as a project database.
 
+## Demo Server Updates
+
+The Vultr demo server uses the private GitHub repository as a read-only deployment source. After a reviewed change has been pushed to `main`, update the demo over SSH:
+
+```bash
+sudo /srv/rec-website/deploy/update-demo.sh
+```
+
+The update command refuses to overwrite tracked server changes, creates a PostgreSQL backup, fast-forwards to the current `main`, installs dependencies, applies database upgrades, refreshes the service configuration, restarts the application, and checks the English and Italian homepages.
+
 ## Architecture Notes
 
 - [Series and manufacturer consolidation](docs/notes/series-and-manufacturer-consolidation.md) explains why Series is the single canonical product-range concept, how manufacturers and parts were backfilled, the transitional database names, and the remaining cleanup work.
