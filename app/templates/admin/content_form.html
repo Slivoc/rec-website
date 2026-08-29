@@ -1,0 +1,207 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+  <div class="admin-heading">
+    <div>
+      <p class="section-kicker">{{ admin_t(spec.label) }}</p>
+      <h1>{{ item.name if item.id else admin_t('New item') }}</h1>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('admin.content_index', content_type=content_type) }}">{{ admin_t('Back') }}</a>
+  </div>
+  <form method="post" class="admin-panel" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>{{ admin_t('Settings') }}</h2>
+    <div class="row g-3">
+      {% for form_field in spec.base_fields %}
+        <div class="col-md-6">
+          {{ render_field(form_field, item, options) }}
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if content_type == "series" %}
+      <section class="admin-form-section">
+        <div class="admin-form-section__heading">
+          <h3>{{ admin_t('Industry badges') }}</h3>
+          <p>{{ admin_t('Select reusable industry badges for this series. The short badge text can be tailored per series.') }}</p>
+        </div>
+        <div class="admin-checkbox-grid">
+          {% for industry in industries %}
+            {% set link = industry_links.get(industry.id) %}
+            <label class="admin-check-card admin-check-card--stacked" for="industry-{{ industry.id }}">
+              <span class="admin-check-card__top">
+                <input id="industry-{{ industry.id }}" name="industry_ids" type="checkbox" value="{{ industry.id }}" {% if link %}checked{% endif %}>
+                {% if industry.icon_path %}
+                  <img class="admin-industry-icon" src="{{ url_for('public.asset_file', filename=industry.icon_path) }}" alt="">
+                {% endif %}
+                <span>
+                  <strong>{{ industry.name }}</strong>
+                  <small>{{ industry.slug }}</small>
+                </span>
+              </span>
+              <span class="row g-2 mt-2">
+                <span class="col-sm-6">
+                  <span class="form-label">{{ admin_t('Badge text EN') }}</span>
+                  <input class="form-control" name="industry_{{ industry.id }}_tagline_en" type="text" value="{{ link.tagline_en if link else '' }}">
+                </span>
+                <span class="col-sm-6">
+                  <span class="form-label">{{ admin_t('Badge text IT') }}</span>
+                  <input class="form-control" name="industry_{{ industry.id }}_tagline_it" type="text" value="{{ link.tagline_it if link else '' }}">
+                </span>
+                <span class="col-sm-4">
+                  <span class="form-label">{{ admin_t('Sort order') }}</span>
+                  <input class="form-control" name="industry_{{ industry.id }}_sort_order" type="number" value="{{ link.sort_order if link else industry.sort_order }}">
+                </span>
+              </span>
+            </label>
+          {% else %}
+            <p class="text-muted mb-0">{{ admin_t('Create industries first, then assign them here.') }}</p>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <h2 class="mt-4">{{ admin_t('Language content') }}</h2>
+    <ul class="nav nav-tabs" id="languageTabs" role="tablist">
+      {% for language in supported_languages %}
+        <li class="nav-item" role="presentation">
+          <button class="nav-link {% if loop.first %}active{% endif %}" id="{{ language }}-tab" data-bs-toggle="tab" data-bs-target="#{{ language }}-panel" type="button" role="tab">{{ language_names[language] }}</button>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="tab-content pt-3">
+      {% for language in supported_languages %}
+        {% set translation = item.translation(language) %}
+        <div class="tab-pane fade {% if loop.first %}show active{% endif %}" id="{{ language }}-panel" role="tabpanel" tabindex="0">
+          {% if spec.translation_sections is defined %}
+            {% for section in spec.translation_sections %}
+              <section class="admin-form-section">
+                <div class="admin-form-section__heading">
+                  <h3>{{ admin_t(section.title) }}</h3>
+                  {% if section.description %}
+                    <p>{{ admin_t(section.description) }}</p>
+                  {% endif %}
+                </div>
+                <div class="row g-3">
+                  {% for form_field in section.fields %}
+                    <div class="{{ 'col-12' if form_field.type in ['textarea', 'structured_rows'] else 'col-md-6' }}">
+                      {{ render_translation_field(language, form_field, translation) }}
+                    </div>
+                  {% endfor %}
+                </div>
+              </section>
+            {% endfor %}
+          {% else %}
+            <div class="row g-3">
+              {% for form_field in spec.translation_fields %}
+                <div class="{{ 'col-12' if form_field.type == 'textarea' else 'col-md-6' }}">
+                  {{ render_translation_field(language, form_field, translation) }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <a class="btn btn-outline-primary" href="{{ url_for('admin.content_index', content_type=content_type) }}">{{ admin_t('Cancel') }}</a>
+      <button class="btn btn-primary" type="submit">{{ admin_t('Save') }}</button>
+    </div>
+  </form>
+  <script>
+    document.addEventListener("click", function (event) {
+      const addButton = event.target.closest("[data-add-structured-row]");
+      if (addButton) {
+        const editor = addButton.closest("[data-structured-editor]");
+        const template = editor.querySelector("template");
+        editor.querySelector("[data-structured-rows]").appendChild(template.content.cloneNode(true));
+        return;
+      }
+
+      const removeButton = event.target.closest("[data-remove-structured-row]");
+      if (removeButton) {
+        removeButton.closest("[data-structured-row]").remove();
+      }
+    });
+  </script>
+{% endblock %}
+
+{% macro render_field(form_field, item, options) %}
+  {% if form_field.type == "checkbox" %}
+    <div class="form-check mt-4">
+      <input class="form-check-input" id="{{ form_field.name }}" name="{{ form_field.name }}" type="checkbox" {% if item[form_field.name] %}checked{% endif %}>
+      <label class="form-check-label" for="{{ form_field.name }}">{{ admin_t(form_field.label) }}</label>
+    </div>
+  {% elif form_field.type == "select" %}
+    <label class="form-label" for="{{ form_field.name }}">{{ admin_t(form_field.label) }}</label>
+    <select class="form-select" id="{{ form_field.name }}" name="{{ form_field.name }}">
+      <option value="">{{ admin_t('None') }}</option>
+      {% for value, label in options[form_field.options] %}
+        <option value="{{ value }}" {% if item[form_field.name] == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  {% elif form_field.type == "file" %}
+    <label class="form-label" for="{{ form_field.name }}">{{ admin_t(form_field.label) }}</label>
+    <input class="form-control" id="{{ form_field.name }}" name="{{ form_field.name }}" type="file" accept="{{ form_field.accept or 'image/*,.pdf' }}">
+    {% if form_field.target and item[form_field.target] %}
+      <div class="form-text">{{ admin_t('Current file') }}: {{ item[form_field.target] }}</div>
+    {% endif %}
+  {% else %}
+    <label class="form-label" for="{{ form_field.name }}">{{ admin_t(form_field.label) }}</label>
+    <input class="form-control" id="{{ form_field.name }}" name="{{ form_field.name }}" type="{{ form_field.type }}" value="{{ item[form_field.name] or '' }}" {% if form_field.required %}required{% endif %}>
+  {% endif %}
+  {% if form_field.help_text %}
+    <div class="form-text">{{ admin_t(form_field.help_text) }}</div>
+  {% endif %}
+{% endmacro %}
+
+{% macro render_translation_field(language, form_field, translation) %}
+  {% set field_name = language ~ '_' ~ form_field.name %}
+  {% if form_field.type == "structured_rows" %}
+    {{ render_structured_editor(language, form_field, translation[form_field.name]) }}
+  {% else %}
+    <label class="form-label" for="{{ field_name }}">{{ admin_t(form_field.label) }}</label>
+  {% endif %}
+  {% if form_field.type == "textarea" %}
+    <textarea class="form-control" id="{{ field_name }}" name="{{ field_name }}" rows="{{ form_field.rows or 5 }}" {% if form_field.required %}required{% endif %}>{{ translation[form_field.name] or '' }}</textarea>
+  {% elif form_field.type != "structured_rows" %}
+    <input class="form-control" id="{{ field_name }}" name="{{ field_name }}" type="{{ form_field.type }}" value="{{ translation[form_field.name] or '' }}" {% if form_field.required %}required{% endif %}>
+  {% endif %}
+  {% if form_field.help_text %}
+    <div class="form-text">{{ admin_t(form_field.help_text) }}</div>
+  {% endif %}
+{% endmacro %}
+
+{% macro render_structured_editor(language, form_field, value) %}
+  {% set rows = structured_rows(value, form_field.columns) %}
+  <div class="structured-editor" data-structured-editor>
+    <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
+      <label class="form-label mb-0">{{ admin_t(form_field.label) }}</label>
+      <button class="btn btn-sm btn-outline-primary" type="button" data-add-structured-row>{{ admin_t('Add') }} {{ admin_t(form_field.item_label) }}</button>
+    </div>
+    <div class="structured-editor__rows" data-structured-rows>
+      {% for row in rows %}
+        {{ render_structured_row(language, form_field, row) }}
+      {% else %}
+        {{ render_structured_row(language, form_field, {}) }}
+      {% endfor %}
+    </div>
+    <template>
+      {{ render_structured_row(language, form_field, {}) }}
+    </template>
+  </div>
+{% endmacro %}
+
+{% macro render_structured_row(language, form_field, row) %}
+  <div class="structured-row" data-structured-row>
+    <div class="row g-2">
+      {% for column_name, column_label in form_field.columns %}
+        <div class="{{ 'col-lg-4' if form_field.columns|length > 2 else 'col-md-6' }}">
+          <label class="form-label">{{ admin_t(column_label) }}</label>
+          <input class="form-control" name="{{ language }}_{{ form_field.name }}__{{ column_name }}" type="text" value="{{ row[column_name] if column_name in row else '' }}">
+        </div>
+      {% endfor %}
+    </div>
+    <button class="btn btn-sm btn-outline-primary structured-row__remove" type="button" data-remove-structured-row>{{ admin_t('Remove') }}</button>
+  </div>
+{% endmacro %}

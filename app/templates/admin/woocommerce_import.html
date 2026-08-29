@@ -1,0 +1,195 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+  <div class="admin-heading">
+    <div>
+      <p class="section-kicker">{{ admin_t('Catalogue import') }}</p>
+      <h1>{{ admin_t('WooCommerce catalogue import') }}</h1>
+      <p class="text-muted mb-0 mt-2">{{ admin_t('Review series found in the WooCommerce CSV before creating draft series records.') }}</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('admin.dashboard') }}">{{ admin_t('Back') }}</a>
+  </div>
+
+  <form method="post" class="admin-panel mb-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="preview">
+    <div class="row g-3 align-items-end">
+      <div class="col-lg-9">
+        <label class="form-label" for="csv_path">{{ admin_t('CSV file path') }}</label>
+        <input class="form-control" id="csv_path" name="csv_path" type="text" value="{{ csv_path }}">
+      </div>
+      <div class="col-lg-3">
+        <button class="btn btn-primary w-100" type="submit">{{ admin_t('Preview import') }}</button>
+      </div>
+    </div>
+  </form>
+
+  {% if analysis %}
+    <section class="admin-panel mb-4">
+      <h2>{{ admin_t('Attribute coverage') }}</h2>
+      <p class="text-muted">
+        {{ admin_t('These are the hard-coded catalogue attributes recognised from WooCommerce attribute name/value pairs.') }}
+      </p>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>{{ admin_t('Attribute') }}</th>
+              <th>{{ admin_t('Key') }}</th>
+              <th>{{ admin_t('Type') }}</th>
+              <th>{{ admin_t('Rows') }}</th>
+              <th>{{ admin_t('Top values') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for attribute in analysis.attribute_summary.known %}
+              <tr>
+                <td>{{ attribute.label }}</td>
+                <td><code>{{ attribute.key }}</code></td>
+                <td>{{ attribute.data_type }}</td>
+                <td>{{ attribute.row_count }}</td>
+                <td>
+                  {% for value, count in attribute.top_values %}
+                    <span class="badge text-bg-light">{{ value }} ({{ count }})</span>
+                  {% else %}
+                    <span class="text-muted">{{ admin_t('No values') }}</span>
+                  {% endfor %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if analysis.attribute_summary.unknown %}
+        <h3 class="mt-4">{{ admin_t('Unmapped WooCommerce attributes') }}</h3>
+        <p class="text-muted">{{ admin_t('These names were present in the CSV but are not part of the hard-coded REC attribute set yet.') }}</p>
+        <div class="d-flex flex-wrap gap-2">
+          {% for name, count in analysis.attribute_summary.unknown %}
+            <span class="badge text-bg-warning">{{ name }} ({{ count }})</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="admin-panel mb-4">
+      <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+        <div>
+          <h2>{{ admin_t('Part number preview') }}</h2>
+          <p class="text-muted mb-0">
+            {{ analysis.part_summary.importable_rows }} {{ admin_t('rows have a usable part number.') }}
+            {{ analysis.part_summary.missing_part_number_rows }} {{ admin_t('rows are missing a part number.') }}
+            {{ analysis.part_summary.duplicate_normalized_count }} {{ admin_t('normalized part numbers appear more than once.') }}
+            {{ analysis.part_summary.missing_series_rows }} {{ admin_t('rows have no series value.') }}
+          </p>
+          <p class="text-muted mt-2 mb-0">
+            {{ admin_t('Imported parts are created as hidden and pending. Use the parts manager to review, publish, and approve them.') }}
+            {{ admin_t('This import may take a couple of minutes.') }}
+          </p>
+          {% if analysis.part_summary.duplicate_normalized_examples %}
+            <div class="mt-3">
+              <strong>{{ admin_t('Duplicate examples') }}</strong>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                {% for value, count in analysis.part_summary.duplicate_normalized_examples %}
+                  <span class="badge text-bg-warning">{{ value }} ({{ count }})</span>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+        <form method="post" class="align-self-lg-start">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="import_parts">
+          <input type="hidden" name="csv_path" value="{{ csv_path }}">
+          <button class="btn btn-primary" type="submit">{{ admin_t('Import hidden pending parts') }}</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+        <div>
+          <h2>{{ admin_t('Series preview') }}</h2>
+          <p class="text-muted mb-0">
+            {{ analysis.total_rows }} {{ admin_t('product rows scanned.') }}
+            {{ analysis.new_series|length }} {{ admin_t('new series found.') }}
+            {{ analysis.existing_series|length }} {{ admin_t('already exist.') }}
+            {{ analysis.blank_series_rows }} {{ admin_t('rows have no series value.') }}
+          </p>
+        </div>
+      </div>
+
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="import">
+        <input type="hidden" name="csv_path" value="{{ csv_path }}">
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>{{ admin_t('Create') }}</th>
+                <th>{{ admin_t('Series') }}</th>
+                <th>Slug</th>
+                <th>{{ admin_t('Rows') }}</th>
+                <th>{{ admin_t('Manufacturers') }}</th>
+                <th>{{ admin_t('Connector styles') }}</th>
+                <th>{{ admin_t('Warnings') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for series in analysis.series %}
+                <tr>
+                  <td>
+                    {% if series.exists %}
+                      <span class="text-muted">{{ admin_t('Existing') }}</span>
+                    {% else %}
+                      <input class="form-check-input" name="series_slugs" type="checkbox" value="{{ series.slug }}" checked>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <strong>{{ series.name }}</strong>
+                    {% if series.raw_names|length > 1 %}
+                      <div class="small text-muted">
+                        {% for name, count in series.raw_names %}
+                          {{ name }} ({{ count }}){% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                    {% if series.sample_parts %}
+                      <div class="small text-muted">{{ admin_t('Examples') }}: {{ series.sample_parts|join(', ') }}</div>
+                    {% endif %}
+                  </td>
+                  <td><code>{{ series.slug }}</code></td>
+                  <td>{{ series.row_count }}</td>
+                  <td>
+                    {% for name, count in series.manufacturers %}
+                      <div>{{ name }} <span class="text-muted">({{ count }})</span></div>
+                    {% else %}
+                      <span class="text-muted">{{ admin_t('None') }}</span>
+                    {% endfor %}
+                  </td>
+                  <td>
+                    {% for name, count in series.connector_styles %}
+                      <div>{{ name }} <span class="text-muted">({{ count }})</span></div>
+                    {% else %}
+                      <span class="text-muted">{{ admin_t('None') }}</span>
+                    {% endfor %}
+                  </td>
+                  <td>
+                    {% for warning in series.warnings %}
+                      <div class="text-warning">{{ warning }}</div>
+                    {% else %}
+                      <span class="text-muted">{{ admin_t('None') }}</span>
+                    {% endfor %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button class="btn btn-primary" type="submit">{{ admin_t('Create selected draft series') }}</button>
+        </div>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}

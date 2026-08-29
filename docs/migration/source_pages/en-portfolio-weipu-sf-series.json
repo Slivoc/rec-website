@@ -1,0 +1,49 @@
+{
+  "source_url": "https://rec-connectors.com/en/portfolio/weipu-sf-series/",
+  "final_url": "https://rec-connectors.com/en/portfolio/weipu-sf-series/",
+  "status_code": 200,
+  "fetched_at": "2026-08-16T11:25:05+00:00",
+  "slug": "en-portfolio-weipu-sf-series",
+  "title": "SF SERIES",
+  "main_content_text": "SF SERIES Home » SF SERIES » SF SERIES OVERVIEW WATERPROOF: yes COUPLING: push pull SHELL MATERIAL: brass with chrome plating PANEL CUT-OUT: 8mm CONTACTS: up to 8 RATED CURRENT: 3A-5A IP RATING: up to IP67 LINKS WEIPU website DOWNLOAD CATALOGUE",
+  "headings": [
+    {
+      "level": 1,
+      "text": "SF SERIES"
+    },
+    {
+      "level": 4,
+      "text": "OVERVIEW"
+    },
+    {
+      "level": 4,
+      "text": "LINKS"
+    }
+  ],
+  "paragraphs": [
+    "WATERPROOF: yes",
+    "COUPLING: push pull",
+    "SHELL MATERIAL: brass with chrome plating",
+    "PANEL CUT-OUT: 8mm",
+    "CONTACTS: up to 8",
+    "RATED CURRENT: 3A-5A",
+    "IP RATING: up to IP67",
+    "WEIPU website"
+  ],
+  "tables": [],
+  "images": [
+    {
+      "url": "https://rec-connectors.com/wp-content/uploads/2020/06/SF-header-1.jpg",
+      "alt": "",
+      "title": "SF header"
+    }
+  ],
+  "assets": [
+    {
+      "url": "https://www.rec-connectors.com/wp-content/uploads/2020/06/SF.pdf",
+      "text": "DOWNLOAD CATALOGUE",
+      "type": "pdf"
+    }
+  ],
+  "content_markdown": "# SF SERIES\n\n![](https://rec-connectors.com/wp-content/uploads/2020/06/SF-header-1.jpg)\n\n#### OVERVIEW\n\nWATERPROOF: yes\n\nCOUPLING: push pull\n\nSHELL MATERIAL: brass with chrome plating\n\nPANEL CUT-OUT: 8mm\n\nCONTACTS: up to 8\n\nRATED CURRENT: 3A-5A\n\nIP RATING: up to IP67\n\n#### LINKS\n\n[WEIPU website](https://www.weipuconnector.com/Product_show_40.htm)"
+}

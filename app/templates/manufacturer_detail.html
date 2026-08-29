@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <article>
+    <section class="page-heading manufacturer-heading">
+      <div class="container">
+        <div class="row align-items-center g-4">
+          <div class="{{ 'col-lg-8' if logo_url else 'col-12' }}">
+            <p class="section-kicker">{{ sections[section_key].labels[language] }}</p>
+            <h1>{{ translation.title or item.name }}</h1>
+            {% if translation.short_description %}
+              <p class="lead">{{ translation.short_description }}</p>
+            {% endif %}
+          </div>
+          {% if logo_url %}
+            <div class="col-lg-4">
+              <div class="manufacturer-logo-frame">
+                <img src="{{ logo_url }}" alt="{{ item.name }} logo">
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <section class="content-band">
+      <div class="container">
+        <div class="row g-5">
+          <div class="col-lg-8">
+            {% if translation.main_description %}
+              <div class="prose">
+                {% for paragraph in translation.main_description.split('\n\n') %}
+                  <p>{{ paragraph }}</p>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+          {% if item.website_url %}
+            <aside class="col-lg-4">
+              <div class="side-panel">
+                <h2>{{ ui[language].related }}</h2>
+                <a href="{{ item.website_url }}" rel="noopener" target="_blank">
+                  {{ ui[language].website }}
+                </a>
+              </div>
+            </aside>
+          {% endif %}
+        </div>
+
+        {% if product_lines %}
+          <section class="manufacturer-product-lines" aria-labelledby="product-lines-heading">
+            <h2 class="detail-section-heading" id="product-lines-heading">
+              {{ "Series" if language == "en" else "Serie" }}
+            </h2>
+            <div class="row g-3">
+              {% for product_line in product_lines %}
+                {% set product_line_translation = product_line.translation(language) %}
+                <div class="col-md-6 col-xl-4">
+                  <a class="content-card h-100" href="{{ url_for_section('series', language, product_line.slug) }}">
+                    {% if product_line.preview_image_path %}
+                      {% set preview_url = public_media_url(product_line.preview_image_path) %}
+                      {% if preview_url %}
+                        <span class="product-line-card-image">
+                          <img src="{{ preview_url }}" alt="{{ product_line_translation.title or product_line.name }}" loading="lazy">
+                        </span>
+                      {% endif %}
+                    {% endif %}
+                    <strong>{{ product_line_translation.title or product_line.name }}</strong>
+                    {% if product_line_translation.short_description %}
+                      <span>{{ product_line_translation.short_description }}</span>
+                    {% endif %}
+                  </a>
+                </div>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+      </div>
+    </section>
+  </article>
+{% endblock %}

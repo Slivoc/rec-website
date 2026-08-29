@@ -1,0 +1,183 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ admin_t('Our Team') }} | {{ admin_t('REC Admin') }}{% endblock %}
+
+{% block content %}
+  <div class="admin-heading">
+    <div>
+      <p class="section-kicker">{{ admin_t('Fixed page') }}</p>
+      <h1>{{ admin_t('Our Team') }}</h1>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('public.team', language=admin_language()) }}">{{ admin_t('View page') }}</a>
+  </div>
+
+  <form method="post" class="admin-panel" data-team-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <h2>{{ admin_t('Settings') }}</h2>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="form-check mt-4">
+          <input class="form-check-input" id="public_enabled" name="public_enabled" type="checkbox" {% if page.public_enabled %}checked{% endif %}>
+          <label class="form-check-label" for="public_enabled">{{ admin_t('Public page enabled') }}</label>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-check mt-4">
+          <input class="form-check-input" id="show_in_navigation" name="show_in_navigation" type="checkbox" {% if page.show_in_navigation %}checked{% endif %}>
+          <label class="form-check-label" for="show_in_navigation">{{ admin_t('Show in navigation') }}</label>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="sort_order">{{ admin_t('Sort order') }}</label>
+        <input class="form-control" id="sort_order" name="sort_order" type="number" value="{{ page.sort_order }}">
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-between gap-3 mt-4">
+      <div>
+        <h2 class="mb-1">{{ admin_t('Team members') }}</h2>
+        <p class="text-muted mb-0">{{ admin_t('Members appear on the website in this order. Image paths are optional and relative to the assets folder.') }}</p>
+      </div>
+      <button class="btn btn-sm btn-outline-primary" type="button" data-add-team-member>{{ admin_t('Add team member') }}</button>
+    </div>
+    <div class="structured-editor__rows mt-3" data-team-members>
+      {% for member in page.members %}
+        {{ render_team_member(member, loop.index0) }}
+      {% endfor %}
+    </div>
+    <template data-team-member-template>
+      {{ render_team_member(none, 0) }}
+    </template>
+
+    <h2 class="mt-4">{{ admin_t('Language content') }}</h2>
+    <ul class="nav nav-tabs" id="teamLanguageTabs" role="tablist">
+      {% for language in supported_languages %}
+        <li class="nav-item" role="presentation">
+          <button class="nav-link {% if loop.first %}active{% endif %}" id="{{ language }}-tab" data-bs-toggle="tab" data-bs-target="#{{ language }}-panel" type="button" role="tab">{{ language_names[language] }}</button>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="tab-content pt-3">
+      {% for language in supported_languages %}
+        {% set translation = page.translation(language) %}
+        <div class="tab-pane fade {% if loop.first %}show active{% endif %}" id="{{ language }}-panel" role="tabpanel" tabindex="0">
+          <div class="row g-3">
+            {% for form_field in fields %}
+              <div class="{{ 'col-12' if form_field.type == 'textarea' else 'col-md-6' }}">
+                {{ render_translation_field(language, form_field, translation) }}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <a class="btn btn-outline-primary" href="{{ url_for('admin.dashboard') }}">{{ admin_t('Cancel') }}</a>
+      <button class="btn btn-primary" type="submit">{{ admin_t('Save Our Team page') }}</button>
+    </div>
+  </form>
+
+  <script>
+    const teamForm = document.querySelector("[data-team-form]");
+    const teamMembers = document.querySelector("[data-team-members]");
+    const teamMemberTemplate = document.querySelector("[data-team-member-template]");
+
+    function refreshTeamMemberIndexes() {
+      teamMembers.querySelectorAll("[data-team-member]").forEach(function (row, index) {
+        const checkbox = row.querySelector("[name='member_public_enabled']");
+        checkbox.value = index;
+        checkbox.id = "member-public-enabled-" + index;
+        row.querySelector("[data-team-member-enabled-label]").htmlFor = checkbox.id;
+      });
+    }
+
+    document.addEventListener("click", function (event) {
+      if (event.target.closest("[data-add-team-member]")) {
+        teamMembers.appendChild(teamMemberTemplate.content.cloneNode(true));
+        refreshTeamMemberIndexes();
+      }
+      if (event.target.closest("[data-remove-team-member]")) {
+        event.target.closest("[data-team-member]").remove();
+        refreshTeamMemberIndexes();
+      }
+      if (event.target.closest("[data-move-team-member-up]")) {
+        const row = event.target.closest("[data-team-member]");
+        if (row.previousElementSibling) {
+          teamMembers.insertBefore(row, row.previousElementSibling);
+          refreshTeamMemberIndexes();
+        }
+      }
+      if (event.target.closest("[data-move-team-member-down]")) {
+        const row = event.target.closest("[data-team-member]");
+        if (row.nextElementSibling) {
+          teamMembers.insertBefore(row.nextElementSibling, row);
+          refreshTeamMemberIndexes();
+        }
+      }
+    });
+    teamForm.addEventListener("submit", refreshTeamMemberIndexes);
+    refreshTeamMemberIndexes();
+  </script>
+{% endblock %}
+
+{% macro render_team_member(member, index) %}
+  <div class="structured-row" data-team-member>
+    <div class="row g-2">
+      <div class="col-lg-4">
+        <label class="form-label">{{ admin_t('Name') }}</label>
+        <input class="form-control" name="member_name" type="text" value="{{ member.name if member else '' }}" required>
+      </div>
+      <div class="col-lg-4">
+        <label class="form-label">{{ admin_t('Role in English') }}</label>
+        <input class="form-control" name="member_role_en" type="text" value="{{ member.role_en if member else '' }}">
+      </div>
+      <div class="col-lg-4">
+        <label class="form-label">{{ admin_t('Role in Italian') }}</label>
+        <input class="form-control" name="member_role_it" type="text" value="{{ member.role_it if member else '' }}">
+      </div>
+      <div class="col-lg-8">
+        <label class="form-label">{{ admin_t('Image path') }}</label>
+        <input class="form-control" name="member_image_path" type="text" value="{{ member.image_path if member else '' }}" placeholder="images/team/name.jpg">
+      </div>
+      <div class="col-lg-4">
+        <div class="form-check mt-4">
+          <input class="form-check-input" id="member-public-enabled-{{ index }}" name="member_public_enabled" type="checkbox" value="{{ index }}" {% if member is none or member.public_enabled %}checked{% endif %}>
+          <label class="form-check-label" for="member-public-enabled-{{ index }}" data-team-member-enabled-label>{{ admin_t('Show on website') }}</label>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <label class="form-label">{{ admin_t('Phone') }}</label>
+        <input class="form-control" name="member_phone" type="text" value="{{ member.phone if member else '' }}">
+      </div>
+      <div class="col-lg-6">
+        <label class="form-label">Email</label>
+        <input class="form-control" name="member_email" type="email" value="{{ member.email if member else '' }}">
+      </div>
+      <div class="col-lg-6">
+        <label class="form-label">{{ admin_t('Profile in English') }}</label>
+        <textarea class="form-control" name="member_profile_en" rows="5">{{ member.profile_en if member else '' }}</textarea>
+      </div>
+      <div class="col-lg-6">
+        <label class="form-label">{{ admin_t('Profile in Italian') }}</label>
+        <textarea class="form-control" name="member_profile_it" rows="5">{{ member.profile_it if member else '' }}</textarea>
+      </div>
+    </div>
+    <div class="d-flex gap-2 structured-row__remove">
+      <button class="btn btn-sm btn-outline-primary" type="button" data-move-team-member-up>{{ admin_t('Move up') }}</button>
+      <button class="btn btn-sm btn-outline-primary" type="button" data-move-team-member-down>{{ admin_t('Move down') }}</button>
+      <button class="btn btn-sm btn-outline-primary" type="button" data-remove-team-member>{{ admin_t('Remove') }}</button>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro render_translation_field(language, form_field, translation) %}
+  {% set field_name = language ~ '_' ~ form_field.name %}
+  <label class="form-label" for="{{ field_name }}">{{ admin_t(form_field.label) }}</label>
+  {% if form_field.type == "textarea" %}
+    <textarea class="form-control" id="{{ field_name }}" name="{{ field_name }}" rows="4" {% if form_field.required %}required{% endif %}>{{ translation[form_field.name] or '' }}</textarea>
+  {% else %}
+    <input class="form-control" id="{{ field_name }}" name="{{ field_name }}" type="{{ form_field.type }}" value="{{ translation[form_field.name] or '' }}" {% if form_field.required %}required{% endif %}>
+  {% endif %}
+{% endmacro %}

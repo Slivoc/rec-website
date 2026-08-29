@@ -1,0 +1,42 @@
+{% extends "admin/base.html" %}
+{% from "admin/_icons.html" import icon %}
+
+{% block content %}
+  <div class="admin-heading">
+    <div>
+      <p class="section-kicker">{{ admin_t('Content editor') }}</p>
+      <h1>{{ admin_t(spec.label) }}</h1>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('admin.content_new', content_type=content_type) }}">{{ admin_t('Add new') }}</a>
+  </div>
+  <div class="admin-panel p-0">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>{{ admin_t('Name') }}</th>
+            <th>Slug</th>
+            <th>{{ admin_t('Status') }}</th>
+            <th class="text-end">{{ admin_t('Actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>{{ item.name }}</td>
+              <td><code>{{ item.slug }}</code></td>
+              <td>{{ admin_t('Published') if item.public_enabled else admin_t('Hidden') }}</td>
+              <td class="text-end">
+                <a class="admin-icon-button" href="{{ url_for('admin.content_edit', content_type=content_type, item_id=item.id) }}" aria-label="Edit {{ item.name }}" title="Edit {{ item.name }}">{{ icon("pencil", 16) }}</a>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4" class="text-muted">{{ admin_t('No records yet.') }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

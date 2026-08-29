@@ -1,0 +1,13 @@
+﻿item_code,display_part_number,normalized_part_number,shell_group_code,sku,manufacturer,series,shell_style,contact_gender,contact_count,layout,contact_termination,coupling_style,plating,rohs,connector_style,max_amperage,width_mm,material,shape,ip_rating,backshell
+RMSF10S3DSE001      ,RMS3106E10SL-3S-24,RMS3106E10SL3S24,RMSX106X10,RECRMS3106E10SL3S24,REC,RMS,straight plug,socket,3,10SL-3,solder,threaded,black zinc cobalt,yes,MIL-C-5015,13,24.1,aluminium,circular,,
+RMSF10S3PS0001,RMS3102A10SL-3S-22,RMS3102A10SL3S22,RMSX102X10,RECRMS3102A10SL3S22,REC,RMS,box mount receptacle,socket,3,10SL-3,solder,threaded,green zinc cobalt,yes,MIL-C-5015,13,25.4,aluminium,circular,,none
+RMSF10S4DS0001,RMS3106F10SL-4S-22,RMS3106F10SL4S22,RMSX106X10,RECRMS3106F10SL4S22,REC,RMS,straight plug,socket,2,10SL-4,solder,threaded,green zinc cobalt,yes,MIL-C-5015,13,24.1,aluminium,circular,,cable clamp
+RMSF10S4DS0002,RMS3106F10SL-4S-23,RMS3106F10SL4S23,RMSX106X10,RECRMS3106F10SL4S23,REC,RMS,straight plug,socket,2,10SL-4,solder,threaded,electrolytic nickel,yes,MIL-C-5015,13,24.1,aluminium,circular,,cable clamp
+RMSF10S4DS0003,RMS3106F10SL-4S-24,RMS3106F10SL4S24,RMSX106X10,RECRMS3106F10SL4S24,REC,RMS,straight plug,socket,2,10SL-4,solder,threaded,black zinc cobalt,yes,MIL-C-5015,13,24.1,aluminium,circular,,cable clamp
+RMSF1203DC0001,RMS3101A12-3S-24,RMS3101A123S24,RMSX101X12,RECRMS3101A123S24,REC,RMS,in-line receptacle,socket,2,10SL-4,solder,threaded,black zinc cobalt,yes,MIL-C-5015,13,24.9,aluminium,circular,,thread
+RMSF12S3PS0001      ,RMS3102A12S-3S-22     ,RMS3102A12S3S22,RMSX102X12,RECRMS3102A12S3S22,REC,RMS,box mount receptacle,socket,2,12S-3,solder,threaded,green zinc cobalt,yes,MIL-C-5015,13,27.8,aluminium,circular,,none
+RMSF12S3PS0002,RMS3102A12S-3S-22GC,RMS3102A12S3S22GC,RMSX102X12,RECRMS3102A12S3S22GC,REC,RMS,box mount receptacle,socket,2,12S-3,solder,threaded,green zinc cobalt,yes,MIL-C-5015,13,27.8,aluminium,circular,,none
+RMSF1402DC0001,RMS3101A14S-2S-24,RMS3101A14S2S24,RMSX101X14,RECRMS3101A14S2S24,REC,RMS,in-line receptacle,socket,4,14S-2,solder,threaded,black zinc cobalt,yes,MIL-C-5015,13,28.8,aluminium,circular,,
+RMSF14S2DSF001,RMS3106F14S-2S-23,RMS3106F14S2S23,RMSX106X14,RECRMS3106F14S2S23,REC,RMS,straight plug,socket,4,14S-2,solder,threaded,electrolytic nickel,yes,MIL-C-5015,13,28,aluminium,circular,,cable clamp
+RMSF14S2NSF001,RMS3108F14S-2S-23,RMS3108F14S2S23,RMSX108X14,RECRMS3108F14S2S23,REC,RMS,90 deg plug,socket,4,14S-2,solder,threaded,electrolytic nickel,yes,MIL-C-5015,13,28,aluminium,circular,,cable clamp
+RMSF14S2PS0001,RMS3102E14S-2S-22,RMS3102E14S2S22,RMSX102X14,RECRMS3102E14S2S22,REC,RMS,box mount receptacle,socket,4,14S-2,solder,threaded,green zinc cobalt,yes,MIL-C-5015,13,30.4,aluminium,circular,,none

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <article>
+    {% set specs = pipe_rows(translation.overview_specs if translation.overview_specs is defined else '', ['label', 'value']) %}
+    {% set shell_styles = pipe_rows(translation.shell_styles if translation.shell_styles is defined else '', ['group', 'code', 'style', 'accessory_thread', 'mil_equivalent', 'image_url']) %}
+    {% set connector_classes = pipe_rows(translation.connector_classes if translation.connector_classes is defined else '', ['reference', 'description']) %}
+    {% set platings = pipe_rows(translation.platings if translation.platings is defined else '', ['reference', 'description']) %}
+    {% set downloads = pipe_rows(translation.downloads if translation.downloads is defined else '', ['label', 'url']) %}
+    <section class="page-heading">
+      <div class="container">
+        <p class="section-kicker">{{ sections[section_key].labels[language] }}</p>
+        <h1>{{ translation.title or item.name }}</h1>
+        {% if translation.short_description %}
+          <p class="lead">{{ translation.short_description }}</p>
+        {% endif %}
+      </div>
+    </section>
+    <section class="content-band">
+      <div class="container">
+        <div class="row g-5">
+          <div class="col-lg-8">
+            <div class="prose">
+              {{ translation.main_description | replace('\n', '<br>') | safe }}
+            </div>
+            {% if specs %}
+              <div class="spec-grid mt-4">
+                {% for spec in specs %}
+                  <div class="spec-item">
+                    <span>{{ spec.label }}</span>
+                    <strong>{{ spec.value }}</strong>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+            {% if translation.key_features is defined and translation.key_features %}
+              <h2 class="detail-section-heading">{{ ui[language].features }}</h2>
+              <ul class="detail-list">
+                {% for item_text in translation.key_features.splitlines() if item_text %}
+                  <li>{{ item_text }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            {% if translation.applications is defined and translation.applications %}
+              <h2 class="detail-section-heading">{{ ui[language].applications }}</h2>
+              <ul class="detail-list">
+                {% for item_text in translation.applications.splitlines() if item_text %}
+                  <li>{{ item_text }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            {% if shell_styles %}
+              <h2 class="detail-section-heading">{{ 'Shell styles' if language == 'en' else 'Shell style' }}</h2>
+              {% for group, shells in shell_styles | groupby('group') %}
+                <section class="shell-style-group">
+                  {% if group %}
+                    <h3 class="shell-style-group__heading">{{ group }}</h3>
+                  {% endif %}
+                  <div class="shell-style-grid">
+                    {% for shell in shells %}
+                      <div class="shell-style-card{% if not shell.image_url %} shell-style-card--no-image{% endif %}">
+                        {% if shell.image_url %}
+                          <div class="shell-style-card__image">
+                            <img src="{{ shell.image_url }}" alt="{{ shell.code }} {{ shell.style }}">
+                          </div>
+                        {% endif %}
+                        <div class="shell-style-card__body">
+                          <h4>{{ shell.code }}</h4>
+                          {% if shell.style %}<p>{{ shell.style }}</p>{% endif %}
+                          <dl>
+                            <dt>{{ 'Accessory thread' if language == 'en' else 'Filetto accessorio' }}</dt>
+                            <dd>{{ shell.accessory_thread }}</dd>
+                            <dt>{{ 'MIL equivalent' if language == 'en' else 'Equivalente MIL' }}</dt>
+                            <dd>{{ shell.mil_equivalent }}</dd>
+                          </dl>
+                        </div>
+                      </div>
+                    {% endfor %}
+                  </div>
+                </section>
+              {% endfor %}
+            {% endif %}
+            {% if connector_classes %}
+              <h2 class="detail-section-heading">{{ 'Connector classes' if language == 'en' else 'Classi connettore' }}</h2>
+              <div class="table-responsive detail-table">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th>{{ 'Reference' if language == 'en' else 'Riferimento' }}</th>
+                      <th>{{ 'Connector class' if language == 'en' else 'Classe connettore' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in connector_classes %}
+                      <tr>
+                        <td><strong>{{ row.reference }}</strong></td>
+                        <td>{{ row.description }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% endif %}
+            {% if platings %}
+              <h2 class="detail-section-heading">{{ 'Platings' if language == 'en' else 'Finiture' }}</h2>
+              <div class="table-responsive detail-table">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th>{{ 'Reference' if language == 'en' else 'Riferimento' }}</th>
+                      <th>{{ 'Plating' if language == 'en' else 'Finitura' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in platings %}
+                      <tr>
+                        <td><strong>{{ row.reference }}</strong></td>
+                        <td>{{ row.description }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% endif %}
+          </div>
+          <aside class="col-lg-4">
+            <div class="side-panel">
+              <h2>{{ ui[language].related }}</h2>
+              {% if item.website_url is defined and item.website_url %}
+                <a href="{{ item.website_url }}" rel="noopener" target="_blank">{{ ui[language].website }}</a>
+              {% endif %}
+              {% if item.manufacturer is defined and item.manufacturer %}
+                <span>{{ ui[language].manufacturer }}: {{ item.manufacturer.name }}</span>
+              {% endif %}
+              {% if item.product_line is defined and item.product_line %}
+                <span>{{ ui[language].product_line }}: {{ item.product_line.name }}</span>
+              {% endif %}
+              {% if item.connector_style is defined and item.connector_style %}
+                <span>{{ ui[language].connector_style }}: {{ item.connector_style.name }}</span>
+              {% endif %}
+              {% if item.standard_code is defined and item.standard_code %}
+                <span>{{ item.standard_code }}</span>
+              {% endif %}
+            </div>
+            {% if downloads %}
+              <div class="side-panel mt-4">
+                <h2>{{ 'Downloads' if language == 'en' else 'Download' }}</h2>
+                {% for download in downloads %}
+                  <a href="{{ download.url }}" rel="noopener" target="_blank">{{ download.label }}</a>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </aside>
+        </div>
+      </div>
+    </section>
+  </article>
+{% endblock %}

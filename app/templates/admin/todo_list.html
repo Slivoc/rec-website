@@ -1,0 +1,113 @@
+{% extends "admin/base.html" %}
+{% from "admin/_icons.html" import icon %}
+
+{% block title %}{{ admin_t('Tasks') }} | {{ admin_t('REC Admin') }}{% endblock %}
+
+{% block content %}
+  <div class="admin-heading">
+    <div>
+      <p class="section-kicker">{{ admin_t('Collaboration') }}</p>
+      <h1>{{ admin_t('Shared task list') }}</h1>
+      <p class="text-muted mb-0 mt-2">{{ admin_t('Keep project work visible and clear for everyone with admin access.') }}</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('admin.dashboard') }}">{{ admin_t('Back') }}</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4 col-xl-3">
+      <form method="post" class="admin-panel todo-create-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <h2 class="h4">{{ admin_t('Add a task') }}</h2>
+        <div class="mb-3">
+          <label class="form-label" for="title">{{ admin_t('Task') }}</label>
+          <input class="form-control" id="title" name="title" maxlength="200" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="description">{{ admin_t('Notes') }}</label>
+          <textarea class="form-control" id="description" name="description" rows="4"></textarea>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6 col-lg-12 col-xl-6">
+            <label class="form-label" for="priority">{{ admin_t('Priority') }}</label>
+            <select class="form-select" id="priority" name="priority">
+              <option value="normal">{{ admin_t('Normal') }}</option>
+              <option value="high">{{ admin_t('High') }}</option>
+              <option value="urgent">{{ admin_t('Urgent') }}</option>
+              <option value="low">{{ admin_t('Low') }}</option>
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-12 col-xl-6">
+            <label class="form-label" for="due_date">{{ admin_t('Due date') }}</label>
+            <input class="form-control" id="due_date" name="due_date" type="date">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="assignee_id">{{ admin_t('Assign to') }}</label>
+          <select class="form-select" id="assignee_id" name="assignee_id">
+            <option value="">{{ admin_t('Unassigned') }}</option>
+            {% for user in users %}<option value="{{ user.id }}">{{ user.email }}</option>{% endfor %}
+          </select>
+        </div>
+        <input type="hidden" name="status" value="todo">
+        <button class="btn btn-primary w-100" type="submit">{{ admin_t('Add task') }}</button>
+      </form>
+    </div>
+
+    <div class="col-lg-8 col-xl-9">
+      <nav class="todo-filters" aria-label="Task filters">
+        {% for key, label in [("active", "Active"), ("done", "Completed"), ("all", "All"), ("archived", "Archived")] %}
+          <a class="todo-filter{{ ' todo-filter--active' if current_view == key else '' }}" href="{{ url_for('admin.todo_list', view=key) }}">{{ admin_t(label) }}</a>
+        {% endfor %}
+      </nav>
+
+      <div class="todo-list">
+        {% for item in items %}
+          <article class="todo-item todo-item--{{ item.status }}">
+            <div class="todo-item__main">
+              <div class="todo-item__badges">
+                <span class="todo-badge todo-badge--{{ item.priority }}">{{ admin_t(item.priority.title()) }}</span>
+                <span class="todo-badge">{{ admin_t({'todo': 'To do', 'in_progress': 'In progress', 'done': 'Done', 'archived': 'Archived'}[item.status]) }}</span>
+                {% if item.due_date %}
+                  <span class="todo-due{{ ' todo-due--overdue' if item.due_date < today and item.status != 'done' else '' }}">{{ admin_t('Due') }} {{ item.due_date.strftime('%d/%m/%Y') }}</span>
+                {% endif %}
+              </div>
+              <h2>{{ item.title }}</h2>
+              {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+              <div class="todo-item__meta">
+                <span>{{ admin_t('Assigned to') }} <strong>{{ item.assignee.email if item.assignee else admin_t('Unassigned') }}</strong></span>
+                <span>{{ admin_t('Added by') }} {{ item.created_by.email if item.created_by else admin_t('Unknown user') }}</span>
+                {% if item.completed_at %}<span>{{ admin_t('Completed') }} {{ item.completed_at.strftime('%d/%m/%Y') }}{% if item.completed_by %} {{ admin_t('by') }} {{ item.completed_by.email }}{% endif %}</span>{% endif %}
+              </div>
+            </div>
+            <div class="todo-item__actions">
+              {% if item.status != "archived" %}
+                <form method="post" action="{{ url_for('admin.todo_toggle', item_id=item.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="view" value="{{ current_view }}">
+                  <button class="admin-icon-button" type="submit" title="{{ admin_t('Reopen') if item.status == 'done' else admin_t('Complete') }}" aria-label="{{ admin_t('Reopen') if item.status == 'done' else admin_t('Complete') }} {{ item.title }}">{{ icon("undo" if item.status == "done" else "check", 16) }}</button>
+                </form>
+                <a class="admin-icon-button" href="{{ url_for('admin.todo_edit', item_id=item.id) }}" title="{{ admin_t('Edit task') }}" aria-label="{{ admin_t('Edit') }} {{ item.title }}">{{ icon("pencil", 16) }}</a>
+                <form method="post" action="{{ url_for('admin.todo_archive', item_id=item.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="view" value="{{ current_view }}">
+                  <button class="admin-icon-button" type="submit" title="{{ admin_t('Archive') }}" aria-label="{{ admin_t('Archive') }} {{ item.title }}">{{ icon("archive", 16) }}</button>
+                </form>
+              {% else %}
+                <form method="post" action="{{ url_for('admin.todo_toggle', item_id=item.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="view" value="archived">
+                  <button class="admin-icon-button" type="submit" title="{{ admin_t('Restore') }}" aria-label="{{ admin_t('Restore') }} {{ item.title }}">{{ icon("undo", 16) }}</button>
+                </form>
+              {% endif %}
+            </div>
+          </article>
+        {% else %}
+          <div class="admin-panel text-center py-5">
+            <h2 class="h4">{{ admin_t('No tasks here') }}</h2>
+            <p class="text-muted mb-0">{{ admin_t('Add a task or choose another filter.') }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

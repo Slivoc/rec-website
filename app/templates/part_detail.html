@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block head_extra %}
+  <script type="application/ld+json">{{ structured_data | tojson }}</script>
+{% endblock %}
+
+{% block content %}
+  <article>
+    <section class="page-heading product-heading">
+      <div class="container">
+        <nav class="product-breadcrumb" aria-label="{{ 'Breadcrumb' if language == 'en' else 'Percorso di navigazione' }}">
+          <a href="{{ url_for_connector_chooser(language) }}">{{ labels["back_to_chooser"] }}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{{ part.display_part_number }}</span>
+        </nav>
+        <p class="section-kicker">{{ labels["kicker"] }}</p>
+        <h1>{{ part.display_part_number }}</h1>
+        <p class="lead">{{ labels["intro"] }} <strong>{{ part.display_part_number }}</strong>.</p>
+      </div>
+    </section>
+
+    <section class="content-band">
+      <div class="container">
+        <div class="row g-4 g-lg-5">
+          <div class="col-lg-8">
+            <section class="product-summary" aria-labelledby="product-summary-heading">
+              <h2 id="product-summary-heading">{{ labels["part_number"] }}</h2>
+              <dl class="product-summary-grid">
+                <div>
+                  <dt>{{ labels["part_number"] }}</dt>
+                  <dd>{{ part.display_part_number }}</dd>
+                </div>
+                {% if part.item_code %}
+                  <div>
+                    <dt>{{ labels["item_code"] }}</dt>
+                    <dd>{{ part.item_code }}</dd>
+                  </div>
+                {% endif %}
+                {% if manufacturer_name %}
+                  <div>
+                    <dt>{{ labels["manufacturer"] }}</dt>
+                    <dd>{{ manufacturer_name }}</dd>
+                  </div>
+                {% endif %}
+                {% if attributes.get("series") %}
+                  <div>
+                    <dt>{{ labels["series"] }}</dt>
+                    <dd>{{ attributes["series"] }}</dd>
+                  </div>
+                {% endif %}
+              </dl>
+            </section>
+
+            {% if attribute_rows %}
+              <section class="product-specifications" aria-labelledby="technical-details-heading">
+                <h2 class="detail-section-heading" id="technical-details-heading">{{ labels["technical_details"] }}</h2>
+                <dl class="product-specification-grid">
+                  {% for attribute in attribute_rows %}
+                    <div>
+                      <dt>{{ attribute.label }}</dt>
+                      <dd>{{ attribute.value }}</dd>
+                    </div>
+                  {% endfor %}
+                </dl>
+              </section>
+            {% endif %}
+          </div>
+
+          <aside class="col-lg-4">
+            <div class="side-panel product-related">
+              <h2>{{ labels["related"] }}</h2>
+              {% if part.manufacturer and part.manufacturer.public_enabled %}
+                <a href="{{ url_for_section('manufacturers', language, part.manufacturer.slug) }}">
+                  <span>{{ labels["manufacturer"] }}</span>
+                  <strong>{{ part.manufacturer.name }}</strong>
+                </a>
+              {% endif %}
+              {% if part.product_line and part.product_line.public_enabled %}
+                <a href="{{ url_for_section('series', language, part.product_line.slug) }}">
+                  <span>{{ labels["product_line"] }}</span>
+                  <strong>{{ part.product_line.name }}</strong>
+                </a>
+              {% endif %}
+              {% if part.connector_style and part.connector_style.public_enabled %}
+                <a href="{{ url_for_section('connector_styles', language, part.connector_style.slug) }}">
+                  <span>{{ labels["connector_style"] }}</span>
+                  <strong>{{ part.connector_style.name }}</strong>
+                </a>
+              {% endif %}
+              <a href="{{ url_for_connector_chooser(language) }}">
+                <strong>{{ labels["back_to_chooser"] }}</strong>
+              </a>
+            </div>
+            <p class="product-availability">{{ labels["availability"] }}</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </article>
+{% endblock %}

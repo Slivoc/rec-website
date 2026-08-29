@@ -1,0 +1,171 @@
+{% extends "admin/base.html" %}
+{% from "admin/_icons.html" import icon %}
+
+{% block content %}
+  <div class="admin-heading">
+    <div>
+      <p class="section-kicker">REC website</p>
+      <h1>{{ admin_t('Dashboard') }}</h1>
+      <p class="text-muted mb-0 mt-2">{{ admin_t('Choose an area to update website content or manage supporting tools.') }}</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('public.home', language=admin_language()) }}">{{ admin_t('View website') }}</a>
+  </div>
+
+  <section class="admin-dashboard-section">
+    <div class="admin-dashboard-section__heading">
+      <div>
+        <p class="section-kicker">{{ admin_t('Website content') }}</p>
+        <h2>{{ admin_t('Pages') }}</h2>
+        <p>{{ admin_t('Edit the public-facing pages and general website copy.') }}</p>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-3">
+        <a class="admin-card" href="{{ url_for('admin.homepage_edit') }}" title="Edit homepage">
+          <span>{{ admin_t('Homepage') }}</span>
+          <small>{{ admin_t('Main landing page content') }}</small>
+          <span class="admin-card__footer">
+            <span class="visually-hidden">{{ admin_t('Edit') }} {{ admin_t('Homepage') }}</span>
+            <span class="admin-card__action">{{ icon("pencil") }}</span>
+          </span>
+        </a>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <a class="admin-card" href="{{ url_for('admin.rec_branded_products_edit') }}" title="{{ 'Edit' if rec_branded_products_page else 'Create' }} REC branded products page">
+          <span>{{ admin_t('REC branded products') }}</span>
+          <small>{{ admin_t('REC product range overview') }}</small>
+          <span class="admin-card__footer">
+            <span class="visually-hidden">{{ "Edit" if rec_branded_products_page else "Create" }} REC branded products page</span>
+            <span class="admin-card__action">{{ icon("pencil" if rec_branded_products_page else "plus") }}</span>
+          </span>
+        </a>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <a class="admin-card" href="{{ url_for('admin.team_edit') }}" title="{{ 'Edit' if team_page else 'Create' }} Our Team page">
+          <span>{{ admin_t('Our Team') }}</span>
+          <small>{{ admin_t('Team page and staff profiles') }}</small>
+          <span class="admin-card__footer">
+            <span class="visually-hidden">{{ "Edit" if team_page else "Create" }} Our Team page</span>
+            <span class="admin-card__action">{{ icon("pencil" if team_page else "plus") }}</span>
+          </span>
+        </a>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <a class="admin-card" href="{{ url_for('admin.quality_edit') }}" title="{{ 'Edit' if quality_page else 'Create' }} Quality page">
+          <span>{{ admin_t('Quality') }}</span>
+          <small>{{ admin_t('Quality statement and certificate downloads') }}</small>
+          <span class="admin-card__footer">
+            <span class="visually-hidden">{{ "Edit" if quality_page else "Create" }} Quality page</span>
+            <span class="admin-card__action">{{ icon("pencil" if quality_page else "plus") }}</span>
+          </span>
+        </a>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <a class="admin-card" href="{{ url_for('admin.content_index', content_type='standard-pages') }}">
+          <span>{{ admin_t(content_types["standard-pages"].label) }}</span>
+          <small>{{ admin_t('About, contact and similar general pages') }}</small>
+          <span class="admin-card__footer">
+            <strong class="admin-card__count">{{ counts["standard-pages"] }}</strong>
+            <span class="admin-card__action">{{ icon("arrow") }}</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="admin-dashboard-section">
+    <div class="admin-dashboard-section__heading">
+      <div>
+        <p class="section-kicker">{{ admin_t('Structured data') }}</p>
+        <h2>{{ admin_t('Parts catalogue') }}</h2>
+        <p>{{ admin_t('Maintain the business objects that organise REC products. Individual part-number management will be added in a later phase.') }}</p>
+      </div>
+      <span class="admin-status-badge">{{ admin_t('Catalogue foundations') }}</span>
+    </div>
+    <div class="row g-3">
+      {% for key in ["manufacturers", "series", "connector-styles"] %}
+        {% set spec = content_types[key] %}
+        <div class="col-md-6 col-xl-3">
+          <a class="admin-card" href="{{ url_for('admin.content_index', content_type=key) }}">
+            <span>{{ admin_t(spec.label) }}</span>
+            <small>
+              {% if key == "manufacturers" %}
+                {{ admin_t('Supplier records and public pages') }}
+              {% elif key == "series" %}
+                {{ admin_t('REC and supplier connector series') }}
+              {% elif key == "connector-styles" %}
+                {{ admin_t('Standards and connector families') }}
+              {% endif %}
+            </small>
+            <span class="admin-card__footer">
+              <strong class="admin-card__count">{{ counts[key] }}</strong>
+              <span class="admin-card__action">{{ icon("arrow") }}</span>
+            </span>
+          </a>
+        </div>
+      {% endfor %}
+      <div class="col-md-6 col-xl-3">
+        <a class="admin-card" href="{{ url_for('admin.industries_index') }}">
+          <span>{{ admin_t('Industries') }}</span>
+          <small>{{ admin_t('Reusable series badges and icons') }}</small>
+          <span class="admin-card__footer">
+            <strong class="admin-card__count">{{ industry_count }}</strong>
+            <span class="admin-card__action">{{ icon("arrow") }}</span>
+          </span>
+        </a>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <a class="admin-card" href="{{ url_for('admin.parts_manager') }}">
+          <span>{{ admin_t('Part numbers') }}</span>
+          <small>{{ admin_t('Searchable parts and technical attributes') }}</small>
+          <span class="admin-card__footer">
+            <strong class="admin-card__count">{{ part_count }}</strong>
+            <span class="admin-card__action">{{ icon("arrow") }}</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="admin-dashboard-section">
+    <div class="admin-dashboard-section__heading">
+      <div>
+        <p class="section-kicker">{{ admin_t('Administration') }}</p>
+        <h2>{{ admin_t('Tools') }}</h2>
+        <p>{{ admin_t('Utilities used while building and maintaining the replacement website.') }}</p>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-3">
+        <a class="admin-card" href="{{ url_for('admin.todo_list') }}">
+          <span>{{ admin_t('Shared task list') }}</span>
+          <small>{{ admin_t('Plan, assign and track work across the project') }}</small>
+          <span class="admin-card__footer">
+            <strong class="admin-card__count">{{ open_todo_count }}</strong>
+            <span class="admin-card__action">{{ icon("checklist") }}</span>
+          </span>
+        </a>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <a class="admin-card" href="{{ url_for('admin.migration_source_pages') }}">
+          <span>{{ admin_t('Migration source pages') }}</span>
+          <small>{{ admin_t('Export reference copy from the old WordPress website') }}</small>
+          <span class="admin-card__footer">
+            <span class="visually-hidden">{{ admin_t('Migration source pages') }}</span>
+            <span class="admin-card__action">{{ icon("download") }}</span>
+          </span>
+        </a>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <a class="admin-card" href="{{ url_for('admin.woocommerce_import') }}">
+          <span>{{ admin_t('WooCommerce catalogue import') }}</span>
+          <small>{{ admin_t('Preview and create draft series from the catalogue CSV') }}</small>
+          <span class="admin-card__footer">
+            <span class="visually-hidden">{{ admin_t('WooCommerce catalogue import') }}</span>
+            <span class="admin-card__action">{{ icon("upload") }}</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

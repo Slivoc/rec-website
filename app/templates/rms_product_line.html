@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% set specs = pipe_rows(translation.overview_specs if translation.overview_specs is defined else '', ['label', 'value']) %}
+  {% set shell_styles = pipe_rows(translation.shell_styles if translation.shell_styles is defined else '', ['group', 'code', 'style', 'accessory_thread', 'mil_equivalent', 'image_url']) %}
+  {% set connector_classes = pipe_rows(translation.connector_classes if translation.connector_classes is defined else '', ['reference', 'description']) %}
+  {% set layouts = pipe_rows(translation.layouts if translation.layouts is defined else '', ['arrangement', 'service_rating', 'contact_number', 'contact_size', 'position_w', 'position_x', 'position_y', 'position_z']) %}
+  {% set platings = pipe_rows(translation.platings if translation.platings is defined else '', ['reference', 'description']) %}
+  {% set downloads = pipe_rows(translation.downloads if translation.downloads is defined else '', ['label', 'url']) %}
+  {% set feature_sections = pipe_rows(translation.feature_sections if translation.feature_sections is defined else '', ['heading', 'body', 'image_url']) %}
+  {% set layout_positions = (layouts | selectattr('position_w') | list) + (layouts | selectattr('position_x') | list) + (layouts | selectattr('position_y') | list) + (layouts | selectattr('position_z') | list) %}
+  {% set layout_service_ratings = layouts | selectattr('service_rating') | list %}
+  {% set layout_contact_sizes = layouts | selectattr('contact_size') | list %}
+  {% set hero_image = item.hero_image_path %}
+  {% set overlay_strength = (item.hero_overlay_strength or 55) / 100 %}
+  <article class="rms-page">
+    <section class="rms-hero" style="--product-hero-overlay: {{ overlay_strength }};">
+      {% if hero_image %}
+        <img class="rms-hero__image" src="{{ url_for('public.asset_file', filename=hero_image) }}" alt="" style="object-position: {{ item.hero_image_position or 'center center' }};">
+      {% elif item.preview_image_path %}
+        {% set preview_url = public_media_url(item.preview_image_path) %}
+        {% if preview_url %}
+          <div class="rms-hero__product" aria-hidden="true">
+            <img src="{{ preview_url }}" alt="">
+          </div>
+        {% endif %}
+      {% endif %}
+      <div class="rms-hero__content">
+        <div class="rms-hero__copy">
+          <p class="section-kicker">{{ sections[section_key].labels[language] }}</p>
+          <h1>{{ translation.title or item.name }}</h1>
+          {% if translation.short_description %}
+            <p class="lead">{{ translation.short_description }}</p>
+          {% endif %}
+        </div>
+        {% if industry_links %}
+          <div class="rms-industry-row">
+          {% for link in industry_links %}
+            <div class="rms-industry">
+              {% if link.industry.icon_path %}
+                <img src="{{ url_for('public.asset_file', filename=link.industry.icon_path) }}" alt="">
+              {% endif %}
+              <div>
+                <strong>{{ link.industry.name }}</strong>
+                {% if link.tagline(language) %}
+                  <span>{{ link.tagline(language) }}</span>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+      <div class="rms-hero__curve" aria-hidden="true"></div>
+    </section>
+
+    <section class="content-band rms-content-band">
+      <div class="container">
+        <div class="row g-4 g-lg-5 align-items-start">
+          <div class="col-lg-8">
+            <div class="prose rms-prose">
+              {{ translation.main_description | replace('\n', '<br>') | safe }}
+            </div>
+            {% if specs %}
+              <div class="rms-spec-grid mt-4">
+                {% for spec in specs %}
+                  <div class="rms-spec-card">
+                    <span>{{ spec.label }}</span>
+                    <strong>{{ spec.value }}</strong>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            {% if translation.key_features is defined and translation.key_features %}
+              <h2 class="detail-section-heading">{{ ui[language].features }}</h2>
+              <ul class="detail-list">
+                {% for item_text in translation.key_features.splitlines() if item_text %}
+                  <li>{{ item_text }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            {% if feature_sections %}
+              <div class="rms-gallery mt-5">
+                {% for feature in feature_sections %}
+                  <article class="rms-product-card">
+                    {% if feature.image_url %}
+                      {% set feature_image_url = public_media_url(feature.image_url) %}
+                      {% if feature_image_url %}
+                        <div class="rms-product-card__image">
+                          <img src="{{ feature_image_url }}" alt="{{ feature.heading }}" loading="lazy">
+                        </div>
+                      {% endif %}
+                    {% endif %}
+                    <div class="rms-product-card__body">
+                      <h3>{{ feature.heading }}</h3>
+                      {% for paragraph in feature.body.split('\n\n') if paragraph %}
+                        <p>{{ paragraph }}</p>
+                      {% endfor %}
+                    </div>
+                  </article>
+                {% endfor %}
+              </div>
+            {% endif %}
+            {% if shell_styles %}
+              <h2 class="detail-section-heading">{{ 'Shell styles' if language == 'en' else 'Shell style' }}</h2>
+              {% for group, shells in shell_styles | groupby('group') %}
+                <section class="shell-style-group">
+                  {% if group %}
+                    <h3 class="shell-style-group__heading">{{ group }}</h3>
+                  {% endif %}
+                  <div class="shell-style-grid">
+                    {% for shell in shells %}
+                      <div class="shell-style-card{% if not shell.image_url %} shell-style-card--no-image{% endif %}">
+                        {% if shell.image_url %}
+                          {% set shell_image_url = public_media_url(shell.image_url) %}
+                          <div class="shell-style-card__image">
+                            {% if shell_image_url %}<img src="{{ shell_image_url }}" alt="{{ shell.code }} {{ shell.style }}">{% endif %}
+                          </div>
+                        {% endif %}
+                        <div class="shell-style-card__body">
+                          <h4>{{ shell.code }}</h4>
+                          {% if shell.style %}<p>{{ shell.style }}</p>{% endif %}
+                          {% if shell.accessory_thread or shell.mil_equivalent %}
+                            <dl>
+                              {% if shell.accessory_thread %}
+                                <dt>{{ 'Accessory thread' if language == 'en' else 'Filetto accessorio' }}</dt>
+                                <dd>{{ shell.accessory_thread }}</dd>
+                              {% endif %}
+                              {% if shell.mil_equivalent %}
+                                <dt>{{ 'MIL equivalent' if language == 'en' else 'Equivalente MIL' }}</dt>
+                                <dd>{{ shell.mil_equivalent }}</dd>
+                              {% endif %}
+                            </dl>
+                          {% endif %}
+                        </div>
+                      </div>
+                    {% endfor %}
+                  </div>
+                </section>
+              {% endfor %}
+            {% endif %}
+            {% if connector_classes %}
+              <h2 class="detail-section-heading">{{ 'Connector classes' if language == 'en' else 'Classi connettore' }}</h2>
+              <div class="table-responsive detail-table">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th>{{ 'Reference' if language == 'en' else 'Riferimento' }}</th>
+                      <th>{{ 'Connector class' if language == 'en' else 'Classe connettore' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in connector_classes %}
+                      <tr>
+                        <td><strong>{{ row.reference }}</strong></td>
+                        <td>{{ row.description }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% endif %}
+            {% if layouts %}
+              <h2 class="detail-section-heading">{{ 'Insert layouts' if language == 'en' else 'Configurazioni inserti' }}</h2>
+              <div class="table-responsive detail-table">
+                <table class="table align-middle series-layout-table">
+                  <thead>
+                    <tr>
+                      <th>{{ 'Arrangement' if language == 'en' else 'Configurazione' }}</th>
+                      {% if layout_service_ratings %}
+                        <th>{{ 'Service rating' if language == 'en' else 'Classe servizio' }}</th>
+                      {% endif %}
+                      <th>{{ 'Contacts' if language == 'en' else 'Contatti' }}</th>
+                      {% if layout_contact_sizes %}
+                        <th>{{ 'Contact size' if language == 'en' else 'Misura contatti' }}</th>
+                      {% endif %}
+                      {% if layout_positions %}
+                        <th>W</th>
+                        <th>X</th>
+                        <th>Y</th>
+                        <th>Z</th>
+                      {% endif %}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in layouts %}
+                      <tr>
+                        <td><strong>{{ row.arrangement }}</strong></td>
+                        {% if layout_service_ratings %}
+                          <td>{{ row.service_rating }}</td>
+                        {% endif %}
+                        <td>{{ row.contact_number }}</td>
+                        {% if layout_contact_sizes %}
+                          <td>{{ row.contact_size }}</td>
+                        {% endif %}
+                        {% if layout_positions %}
+                          <td>{{ row.position_w }}</td>
+                          <td>{{ row.position_x }}</td>
+                          <td>{{ row.position_y }}</td>
+                          <td>{{ row.position_z }}</td>
+                        {% endif %}
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% endif %}
+            {% if platings %}
+              <h2 class="detail-section-heading">{{ 'Platings' if language == 'en' else 'Finiture' }}</h2>
+              <div class="table-responsive detail-table">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th>{{ 'Reference' if language == 'en' else 'Riferimento' }}</th>
+                      <th>{{ 'Plating' if language == 'en' else 'Finitura' }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in platings %}
+                      <tr>
+                        <td><strong>{{ row.reference }}</strong></td>
+                        <td>{{ row.description }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% endif %}
+          </div>
+
+          <aside class="col-lg-4">
+            <div class="side-panel rms-side-panel">
+              <h2>{{ ui[language].related }}</h2>
+              {% if item.manufacturer %}
+                <span>{{ ui[language].manufacturer }}: {{ item.manufacturer.name }}</span>
+              {% endif %}
+              {% if item.connector_style %}
+                <span>{{ ui[language].connector_style }}: {{ item.connector_style.name }}</span>
+              {% endif %}
+            </div>
+            {% if downloads %}
+              <div class="side-panel rms-side-panel mt-4">
+                <h2>{{ 'Downloads' if language == 'en' else 'Download' }}</h2>
+                {% for download in downloads %}
+                  <a href="{{ download.url }}" rel="noopener" target="_blank">{{ download.label }}</a>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    {% if translation.applications is defined and translation.applications %}
+      <section class="content-band bg-cream">
+        <div class="container">
+          <div class="section-heading">
+            <p class="section-kicker">{{ item.name }}</p>
+            <h2>{{ ui[language].applications }}</h2>
+          </div>
+          <ul class="rms-application-list">
+            {% for item_text in translation.applications.splitlines() if item_text %}
+              <li>{{ item_text }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </section>
+    {% endif %}
+  </article>
+{% endblock %}

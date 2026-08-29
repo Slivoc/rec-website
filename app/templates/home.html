@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% set home = homepage_translation %}
+
+  {# ── HERO ── #}
+  <section class="hero-section">
+    <img src="{{ url_for('public.asset_file', filename='images/general/hero.png') }}" alt="REC connector" class="hero-background">
+    <div class="container hero-content">
+      <div class="row">
+        <div class="col-lg-6 col-xl-5">
+          <p class="section-kicker">{{ home.hero_kicker if home else "REC Connectors" }}</p>
+          <h1>{{ home.hero_heading if home else ui[language].home_heading }}</h1>
+          <p class="lead mt-3">{{ home.hero_intro if home else ui[language].home_intro }}</p>
+          <div class="d-flex flex-wrap gap-3 mt-4">
+            <a class="btn btn-primary btn-lg" href="{{ url_for_section('series', language) }}">
+              {{ home.primary_button_label if home else sections.series.labels[language] }}
+            </a>
+            <a class="btn btn-outline-primary btn-lg" href="{{ url_for_section('connector_styles', language) }}">
+              {{ home.secondary_button_label if home else sections.connector_styles.labels[language] }}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ── TRUST BAR ── #}
+  <div class="trust-bar">
+    <div class="container">
+      <div class="row align-items-center justify-content-between g-3">
+        <div class="col-6 col-md-3">
+          <div class="trust-item">
+            <div class="trust-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.399l-.502 0 .094-.442 2.08-.29zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2"/></svg>
+            </div>
+            {% if language == 'it' %}Competenza tecnica{% else %}Technical expertise{% endif %}
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="trust-item">
+            <div class="trust-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0M2.04 4.326c.325 1.329 2.532 2.54 3.717 3.19.48.263.793.434.743.484q-.121.12-.242.234c-.416.396-.787.749-.758 1.266.035.634.618.824 1.214 1.017.577.188 1.168.38 1.286.983.082.417-.075.988-.22 1.52-.215.782-.406 1.48.22 1.48 1.5-.5 5.956-5.418 4-9.5-1.04-2.17-3.164-3.028-5-3.028A5 5 0 0 0 2.04 4.326"/></svg>
+            </div>
+            {% if language == 'it' %}Partnership globali{% else %}Global partnerships{% endif %}
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="trust-item">
+            <div class="trust-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/></svg>
+            </div>
+            {% if language == 'it' %}Qualità garantita{% else %}Quality assured{% endif %}
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="trust-item">
+            <div class="trust-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783"/></svg>
+            </div>
+            {% if language == 'it' %}Supporto dedicato{% else %}Dedicated support{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── CAPABILITIES ── #}
+  {% if home and home.capabilities_heading %}
+    <section class="content-band bg-white">
+      <div class="container">
+        <div class="section-heading text-center">
+          <p class="section-kicker">{{ "Le nostre competenze" if language == 'it' else "What we do" }}</p>
+          <h2>{{ home.capabilities_heading }}</h2>
+          <hr class="gold-rule">
+          <p>{{ home.capabilities_intro }}</p>
+        </div>
+        {# SVG icons for each capability — refined, not cartoon #}
+        <div class="row g-4 stagger">
+          {% for card in structured_lines(home.capability_cards) %}
+            <div class="col-md-6 col-xl-3 fade-up">
+              <div class="capability-card">
+                <div class="card-icon">
+                  {% if loop.index0 == 0 %}
+                    {# Connector / manufacturing #}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M6 0a.5.5 0 0 1 .5.5V3h3V.5a.5.5 0 0 1 1 0V3h1a.5.5 0 0 1 .5.5v3A3.5 3.5 0 0 1 8.5 10c-.002.434-.01.845-.04 1.22-.041.514-.126 1.003-.317 1.424a2.08 2.08 0 0 1-.97 1.028C6.725 13.9 6.169 14 5.5 14c-.998 0-1.61.33-1.974.718A1.92 1.92 0 0 0 3 16H2c0-.616.232-1.367.797-1.968C3.374 13.42 4.261 13 5.5 13c.581 0 .962-.088 1.218-.219.241-.123.4-.3.514-.55.121-.266.193-.621.23-1.09.027-.34.035-.718.037-1.141A3.5 3.5 0 0 1 4 6.5v-3a.5.5 0 0 1 .5-.5h1V.5A.5.5 0 0 1 6 0M5 4v2.5A2.5 2.5 0 0 0 7.5 9h1A2.5 2.5 0 0 0 11 6.5V4z"/></svg>
+                  {% elif loop.index0 == 1 %}
+                    {# Custom design / pencil #}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/><path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/></svg>
+                  {% elif loop.index0 == 2 %}
+                    {# Global / globe #}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855A8 8 0 0 0 5.145 4H7.5zM4.09 4a9.3 9.3 0 0 1 .64-1.539 7 7 0 0 1 .597-.933A7 7 0 0 0 2.255 4zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a7 7 0 0 0-.656 2.5zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5zM8.5 5v2.5h2.99a12.5 12.5 0 0 0-.337-2.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5zM5.145 12q.208.58.468 1.068c.552 1.035 1.218 1.65 1.887 1.855V12zm.182 2.472a7 7 0 0 1-.597-.933A9.3 9.3 0 0 1 4.09 12H2.255a7 7 0 0 0 3.072 2.472M3.82 11a13.7 13.7 0 0 1-.312-2.5h-2.49a7 7 0 0 0 .656 2.5zM8.5 12v2.923c.67-.204 1.335-.82 1.887-1.855q.26-.487.468-1.068zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.7 13.7 0 0 1-.312 2.5m2.802-3.5a7 7 0 0 0-.656-2.5H12.18c.174.782.282 1.623.312 2.5zM11.27 2.461c.247.464.462.98.64 1.539h1.835a7 7 0 0 0-3.072-2.472c.218.284.418.598.597.933M10.855 4a8 8 0 0 0-.468-1.068C9.835 1.897 9.17 1.282 8.5 1.077V4z"/></svg>
+                  {% else %}
+                    {# Cable / link #}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1 1 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4 4 0 0 1-.128-1.287z"/><path d="M6.586 4.672A3 3 0 0 0 7.414 9.5l.775-.776a2 2 0 0 1-.896-3.346L9.12 3.55a2 2 0 1 1 2.83 2.83l-.793.792c.112.42.155.855.128 1.287l1.372-1.372a3 3 0 1 0-4.243-4.243z"/></svg>
+                  {% endif %}
+                </div>
+                <h3>{{ card.title }}</h3>
+                <p>{{ card.text }}</p>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {# ── MARKETS ── #}
+  {% if home and home.markets_heading %}
+    {% set market_icons = {
+      0: '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/></svg>',
+      1: '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5 8 5.961 14.154 3.5zM15 4.239l-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z"/></svg>',
+      2: '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M3.05 3.05a7 7 0 0 0 0 9.9.5.5 0 0 1-.707.707 8 8 0 0 1 0-11.314.5.5 0 0 1 .707.707m2.122 2.122a4 4 0 0 0 0 5.656.5.5 0 1 1-.708.708 5 5 0 0 1 0-7.072.5.5 0 0 1 .708.708m5.656-.708a.5.5 0 0 1 .708 0 5 5 0 0 1 0 7.072.5.5 0 1 1-.708-.708 4 4 0 0 0 0-5.656.5.5 0 0 1 0-.708m2.122-2.12a.5.5 0 0 1 .707 0 8 8 0 0 1 0 11.313.5.5 0 0 1-.707-.707 7 7 0 0 0 0-9.9.5.5 0 0 1 0-.707zM10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg>',
+      3: '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M4 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0m10 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0M6 8a1 1 0 0 0 0 2h4a1 1 0 1 0 0-2zM4.862 4.276 3.906 6.19a.51.51 0 0 0 .497.731c.91-.073 3.35-.17 3.597-.17s2.688.097 3.597.17a.51.51 0 0 0 .497-.731l-.956-1.914A.5.5 0 0 0 10.691 4H5.309a.5.5 0 0 0-.447.276M2.214 3.73l1.02-2.042A1.5 1.5 0 0 1 4.593 1h6.814a1.5 1.5 0 0 1 1.358.688l1.02 2.042Q13.9 3.676 14 3.63v-.208a.5.5 0 0 0-.5-.5h-11a.5.5 0 0 0-.5.5v.208q.1.046.214.1M2.5 10a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-1 0v-1a.5.5 0 0 1 .5-.5m11 0a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-1 0v-1a.5.5 0 0 1 .5-.5"/></svg>'
+    } %}
+    <section class="content-band bg-cream">
+      <div class="container">
+        <div class="section-heading text-center">
+          <p class="section-kicker">{{ "Settori" if language == 'it' else "Industries" }}</p>
+          <h2>{{ home.markets_heading }}</h2>
+          <hr class="gold-rule">
+          <p>{{ home.markets_intro }}</p>
+        </div>
+        <div class="market-grid stagger">
+          {% for card in structured_lines(home.market_cards) %}
+            <div class="market-item fade-up">
+              <div class="market-icon" style="color: var(--rec-gold);">
+                {{ market_icons.get(loop.index0 % 4, market_icons[0]) | safe }}
+              </div>
+              <strong>{{ card.title }}</strong>
+              <span>{{ card.text }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {# ── CUSTOMERS ── #}
+  {% set customers = [
+    ('biesse.png', 'Biesse'),
+    ('cebora.png', 'Cebora'),
+    ('ELES.png', 'ELES'),
+    ('FCA.png', 'FCA'),
+    ('ferrari.png', 'Ferrari'),
+    ('leonardo.png', 'Leonardo'),
+    ('marposs.png', 'Marposs'),
+    ('northrop grumman.png', 'Northrop Grumman'),
+    ('SCM.png', 'SCM'),
+    ('thales.png', 'Thales')
+  ] %}
+  <section class="content-band customer-section">
+    <div class="container">
+      <div class="section-heading text-center">
+        <p class="section-kicker">{{ "I nostri clienti" if language == 'it' else "Our customers" }}</p>
+        <h2>{{ "Aziende che si affidano a REC" if language == 'it' else "Trusted by industry leaders" }}</h2>
+        <hr class="gold-rule">
+        <p>{{ "Da decenni forniamo connettori ai marchi più esigenti d’Italia e del mondo." if language == 'it' else "For decades we have supplied connectors to some of the most demanding brands in Italy and worldwide." }}</p>
+      </div>
+      <div class="customer-grid">
+        {% for filename, name in customers %}
+          <div class="customer-logo" title="{{ name }}">
+            <img src="{{ url_for('public.asset_file', filename='images/customers/150 150/' + filename) }}" alt="{{ name }}" loading="lazy">
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {# ── CTA BAND ── #}
+  <section class="cta-band">
+    <div class="container">
+      <p class="section-kicker" style="color: var(--rec-gold-light); justify-content: center;">
+        {{ "Contattaci" if language == 'it' else "Get in touch" }}
+      </p>
+      <h2>{{ "Hai bisogno di un connettore specifico?" if language == 'it' else "Need a specific connector solution?" }}</h2>
+      <p class="mb-4">{{ "REC può aiutarti a trovare il connettore giusto per la tua applicazione." if language == 'it' else "REC can help you find the right connector for your application." }}</p>
+      <div class="d-flex flex-wrap gap-3 justify-content-center">
+        <a class="btn btn-primary btn-lg" href="{{ url_for_section('series', language) }}">
+          {{ "Esplora le serie" if language == 'it' else "Explore series" }}
+        </a>
+        <a class="btn btn-outline-primary btn-lg" href="{{ url_for_section('manufacturers', language) }}">
+          {{ "I nostri produttori" if language == 'it' else "Our manufacturers" }}
+        </a>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}

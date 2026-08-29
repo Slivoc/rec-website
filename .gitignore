@@ -1,0 +1,12 @@
+/imports/*
+!/imports/.gitkeep
+
+/backups/*
+!/backups/.gitkeep
+
+.env
+.vscode/
+instance/
+__pycache__/
+*.py[cod]
+.pytest_cache/

@@ -1,0 +1,62 @@
+:root {
+  --rec-primary: #273283;
+  --rec-primary-dark: #111827;
+  --rec-primary-light: #E8EBFF;
+  --rec-accent: #4F63D8;
+
+  --rec-text: #1F2937;
+  --rec-muted: #6B7280;
+  --rec-border: #D1D5DB;
+  --rec-bg: #F3F4F6;
+  --rec-white: #FFFFFF;
+}
+
+body {
+  color: var(--rec-text);
+  background-color: var(--rec-bg);
+}
+
+.text-muted {
+  color: var(--rec-muted) !important;
+}
+
+.btn-primary {
+  background-color: var(--rec-primary);
+  border-color: var(--rec-primary);
+  color: var(--rec-white);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #1F2869;
+  border-color: #1F2869;
+  color: var(--rec-white);
+}
+
+.btn-outline-primary {
+  color: var(--rec-primary);
+  border-color: var(--rec-primary);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+  background-color: var(--rec-primary);
+  border-color: var(--rec-primary);
+  color: var(--rec-white);
+}
+
+.bg-rec-primary {
+  background-color: var(--rec-primary) !important;
+}
+
+.bg-rec-light {
+  background-color: var(--rec-primary-light) !important;
+}
+
+.text-rec-primary {
+  color: var(--rec-primary) !important;
+}
+
+.border-rec {
+  border-color: var(--rec-border) !important;
+}

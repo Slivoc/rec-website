@@ -1,0 +1,175 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ admin_t('Quality') }} | {{ admin_t('REC Admin') }}{% endblock %}
+
+{% block content %}
+  <div class="admin-heading">
+    <div>
+      <p class="section-kicker">{{ admin_t('Fixed page') }}</p>
+      <h1>{{ admin_t('Quality') }}</h1>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('public.quality', language=admin_language()) }}">{{ admin_t('View page') }}</a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="admin-panel" data-quality-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <h2>{{ admin_t('Settings') }}</h2>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="form-check mt-4">
+          <input class="form-check-input" id="public_enabled" name="public_enabled" type="checkbox" {% if page.public_enabled %}checked{% endif %}>
+          <label class="form-check-label" for="public_enabled">{{ admin_t('Public page enabled') }}</label>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="form-check mt-4">
+          <input class="form-check-input" id="show_in_navigation" name="show_in_navigation" type="checkbox" {% if page.show_in_navigation %}checked{% endif %}>
+          <label class="form-check-label" for="show_in_navigation">{{ admin_t('Show in navigation') }}</label>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="sort_order">{{ admin_t('Sort order') }}</label>
+        <input class="form-control" id="sort_order" name="sort_order" type="number" value="{{ page.sort_order }}">
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-between gap-3 mt-4">
+      <div>
+        <h2 class="mb-1">{{ admin_t('Certificate downloads') }}</h2>
+        <p class="text-muted mb-0">{{ admin_t('Upload PDF certificates up to 8 MB. Dragging is not required; use the buttons to control their order.') }}</p>
+      </div>
+      <button class="btn btn-sm btn-outline-primary" type="button" data-add-certificate>{{ admin_t('Add certificate') }}</button>
+    </div>
+    <div class="structured-editor__rows mt-3" data-certificates>
+      {% for certificate in page.certificates %}
+        {{ render_certificate(certificate, loop.index0) }}
+      {% endfor %}
+    </div>
+    <template data-certificate-template>
+      {{ render_certificate(none, 0) }}
+    </template>
+
+    <h2 class="mt-4">{{ admin_t('Language content') }}</h2>
+    <ul class="nav nav-tabs" id="qualityLanguageTabs" role="tablist">
+      {% for language in supported_languages %}
+        <li class="nav-item" role="presentation">
+          <button class="nav-link {% if loop.first %}active{% endif %}" id="{{ language }}-tab" data-bs-toggle="tab" data-bs-target="#{{ language }}-panel" type="button" role="tab">{{ language_names[language] }}</button>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="tab-content pt-3">
+      {% for language in supported_languages %}
+        {% set translation = page.translation(language) %}
+        <div class="tab-pane fade {% if loop.first %}show active{% endif %}" id="{{ language }}-panel" role="tabpanel" tabindex="0">
+          <div class="row g-3">
+            {% for form_field in fields %}
+              <div class="{{ 'col-12' if form_field.type == 'textarea' else 'col-md-6' }}">
+                {{ render_translation_field(language, form_field, translation) }}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <a class="btn btn-outline-primary" href="{{ url_for('admin.dashboard') }}">{{ admin_t('Cancel') }}</a>
+      <button class="btn btn-primary" type="submit">{{ admin_t('Save Quality page') }}</button>
+    </div>
+  </form>
+
+  <script>
+    const qualityForm = document.querySelector("[data-quality-form]");
+    const certificates = document.querySelector("[data-certificates]");
+    const certificateTemplate = document.querySelector("[data-certificate-template]");
+
+    function refreshCertificateIndexes() {
+      certificates.querySelectorAll("[data-certificate]").forEach(function (row, index) {
+        const checkbox = row.querySelector("[name='certificate_public_enabled']");
+        const fileInput = row.querySelector("[data-certificate-file]");
+        checkbox.value = index;
+        checkbox.id = "certificate-public-enabled-" + index;
+        row.querySelector("[data-certificate-enabled-label]").htmlFor = checkbox.id;
+        fileInput.name = "certificate_file_" + index;
+        fileInput.id = "certificate-file-" + index;
+        row.querySelector("[data-certificate-file-label]").htmlFor = fileInput.id;
+      });
+    }
+
+    document.addEventListener("click", function (event) {
+      if (event.target.closest("[data-add-certificate]")) {
+        certificates.appendChild(certificateTemplate.content.cloneNode(true));
+        refreshCertificateIndexes();
+      }
+      if (event.target.closest("[data-remove-certificate]")) {
+        event.target.closest("[data-certificate]").remove();
+        refreshCertificateIndexes();
+      }
+      if (event.target.closest("[data-move-certificate-up]")) {
+        const row = event.target.closest("[data-certificate]");
+        if (row.previousElementSibling) {
+          certificates.insertBefore(row, row.previousElementSibling);
+          refreshCertificateIndexes();
+        }
+      }
+      if (event.target.closest("[data-move-certificate-down]")) {
+        const row = event.target.closest("[data-certificate]");
+        if (row.nextElementSibling) {
+          certificates.insertBefore(row.nextElementSibling, row);
+          refreshCertificateIndexes();
+        }
+      }
+    });
+    qualityForm.addEventListener("submit", refreshCertificateIndexes);
+    refreshCertificateIndexes();
+  </script>
+{% endblock %}
+
+{% macro render_certificate(certificate, index) %}
+  <div class="structured-row" data-certificate>
+    <input name="certificate_id" type="hidden" value="{{ certificate.id if certificate else '' }}">
+    <div class="row g-2">
+      <div class="col-lg-6">
+        <label class="form-label">{{ admin_t('Download label in English') }}</label>
+        <input class="form-control" name="certificate_title_en" type="text" value="{{ certificate.title_en if certificate else '' }}" required>
+      </div>
+      <div class="col-lg-6">
+        <label class="form-label">{{ admin_t('Download label in Italian') }}</label>
+        <input class="form-control" name="certificate_title_it" type="text" value="{{ certificate.title_it if certificate else '' }}">
+      </div>
+      <div class="col-lg-8">
+        <label class="form-label" for="certificate-file-{{ index }}" data-certificate-file-label>
+          {{ admin_t('Replace PDF') if certificate else admin_t('Certificate PDF') }}
+        </label>
+        <input class="form-control" id="certificate-file-{{ index }}" name="certificate_file_{{ index }}" type="file" accept="application/pdf,.pdf" data-certificate-file {% if not certificate %}required{% endif %}>
+        {% if certificate %}
+          <div class="form-text">
+            {{ admin_t('Current file') }}: <a href="{{ url_for('public.asset_file', filename=certificate.document_path) }}" target="_blank" rel="noopener">{{ certificate.original_filename or certificate.document_path }}</a>
+          </div>
+        {% endif %}
+      </div>
+      <div class="col-lg-4">
+        <div class="form-check mt-4">
+          <input class="form-check-input" id="certificate-public-enabled-{{ index }}" name="certificate_public_enabled" type="checkbox" value="{{ index }}" {% if certificate is none or certificate.public_enabled %}checked{% endif %}>
+          <label class="form-check-label" for="certificate-public-enabled-{{ index }}" data-certificate-enabled-label>{{ admin_t('Show on website') }}</label>
+        </div>
+      </div>
+    </div>
+    <div class="d-flex gap-2 structured-row__remove">
+      <button class="btn btn-sm btn-outline-primary" type="button" data-move-certificate-up>{{ admin_t('Move up') }}</button>
+      <button class="btn btn-sm btn-outline-primary" type="button" data-move-certificate-down>{{ admin_t('Move down') }}</button>
+      <button class="btn btn-sm btn-outline-primary" type="button" data-remove-certificate>{{ admin_t('Remove') }}</button>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro render_translation_field(language, form_field, translation) %}
+  {% set field_name = language ~ '_' ~ form_field.name %}
+  <label class="form-label" for="{{ field_name }}">{{ admin_t(form_field.label) }}</label>
+  {% if form_field.type == "textarea" %}
+    <textarea class="form-control" id="{{ field_name }}" name="{{ field_name }}" rows="4" {% if form_field.required %}required{% endif %}>{{ translation[form_field.name] or '' }}</textarea>
+  {% else %}
+    <input class="form-control" id="{{ field_name }}" name="{{ field_name }}" type="{{ form_field.type }}" value="{{ translation[form_field.name] or '' }}" {% if form_field.required %}required{% endif %}>
+  {% endif %}
+{% endmacro %}

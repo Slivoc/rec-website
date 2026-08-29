@@ -1,0 +1,32 @@
+[Unit]
+Description=REC website Gunicorn service
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=notify
+User=recapp
+Group=www-data
+WorkingDirectory=/srv/rec-website
+EnvironmentFile=/etc/rec-website.env
+RuntimeDirectory=rec-website
+RuntimeDirectoryMode=0750
+UMask=0007
+ExecStart=/srv/rec-website/.venv/bin/gunicorn \
+    --workers 2 \
+    --threads 2 \
+    --timeout 60 \
+    --no-control-socket \
+    --bind unix:/run/rec-website/gunicorn.sock \
+    run:app
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/rec-website/assets
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

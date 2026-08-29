@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <article>
+    <section class="page-heading">
+      <div class="container">
+        <p class="section-kicker">REC Connectors</p>
+        <h1>{{ translation.title }}</h1>
+        {% if translation.short_description %}
+          <p class="lead">{{ translation.short_description }}</p>
+        {% endif %}
+      </div>
+    </section>
+    <section class="content-band bg-cream">
+      <div class="container">
+        {% if translation.main_description %}
+          <div class="section-heading">
+            <p>{{ translation.main_description | replace('\n', '<br>') | safe }}</p>
+          </div>
+        {% endif %}
+        <div class="team-grid">
+          {% for member in members %}
+            <article class="team-card{% if member.profile(language) %} team-card--profile{% endif %} fade-up">
+              {% if member.image_path %}
+                <img class="team-card__image" src="{{ url_for('public.asset_file', filename=member.image_path) }}" alt="{{ member.name }}">
+              {% else %}
+                <div class="team-card__placeholder" aria-hidden="true">{{ member.name[0] }}</div>
+              {% endif %}
+              <div class="team-card__body">
+                <h2>{{ member.name }}</h2>
+                <p class="team-card__role">{{ member.role(language) }}</p>
+                {% if member.phone or member.email %}
+                  <div class="team-card__contact">
+                    {% if member.phone %}<a href="tel:{{ member.phone | replace(' ', '') }}">{{ member.phone }}</a>{% endif %}
+                    {% if member.email %}<a href="mailto:{{ member.email }}">{{ member.email }}</a>{% endif %}
+                  </div>
+                {% endif %}
+                {% if member.profile(language) %}
+                  <div class="team-card__profile">
+                    {% for paragraph in member.profile(language).split('\n\n') %}
+                      <p>{{ paragraph }}</p>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </article>
+{% endblock %}

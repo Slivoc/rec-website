@@ -1,0 +1,206 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+  <div class="admin-heading">
+    <div>
+      <p class="section-kicker">{{ admin_t('Catalogue') }}</p>
+      <h1>{{ admin_t('Part numbers') }}</h1>
+      <p class="text-muted mb-0 mt-2">{{ admin_t('Search, review, publish, and approve imported catalogue part numbers.') }}</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('admin.woocommerce_import') }}">{{ admin_t('Importer') }}</a>
+  </div>
+
+  <form class="admin-panel mb-4" method="get">
+    <div class="row g-3 align-items-end">
+      <div class="col-lg-3 col-md-6">
+        <label class="form-label" for="q">{{ admin_t('Part number or item code') }}</label>
+        <input class="form-control" id="q" name="q" type="search" value="{{ filters.q }}">
+      </div>
+      <div class="col-lg-2 col-md-6">
+        <label class="form-label" for="public">{{ admin_t('Public') }}</label>
+        <select class="form-select" id="public" name="public">
+          <option value="all" {% if filters.public == 'all' %}selected{% endif %}>{{ admin_t('All') }}</option>
+          <option value="public" {% if filters.public == 'public' %}selected{% endif %}>{{ admin_t('Public') }}</option>
+          <option value="hidden" {% if filters.public == 'hidden' %}selected{% endif %}>{{ admin_t('Hidden') }}</option>
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-6">
+        <label class="form-label" for="review_status">{{ admin_t('Review') }}</label>
+        <select class="form-select" id="review_status" name="review_status">
+          <option value="">{{ admin_t('All') }}</option>
+          {% for value in filter_options.review_statuses %}
+            <option value="{{ value }}" {% if filters.review_status == value %}selected{% endif %}>{{ value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-6">
+        <label class="form-label" for="source_status">{{ admin_t('Source') }}</label>
+        <select class="form-select" id="source_status" name="source_status">
+          <option value="">{{ admin_t('All') }}</option>
+          {% for value in filter_options.source_statuses %}
+            <option value="{{ value }}" {% if filters.source_status == value %}selected{% endif %}>{{ value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-6">
+        <label class="form-label" for="series">{{ admin_t('Series') }}</label>
+        <select class="form-select" id="series" name="series">
+          <option value="">{{ admin_t('All') }}</option>
+          {% for value in filter_options.series %}
+            <option value="{{ value }}" {% if filters.series == value %}selected{% endif %}>{{ value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-1 col-md-6">
+        <label class="form-label" for="per_page">{{ admin_t('Rows') }}</label>
+        <select class="form-select" id="per_page" name="per_page">
+          {% for value in [25, 50, 100, 200] %}
+            <option value="{{ value }}" {% if per_page == value %}selected{% endif %}>{{ value }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 d-flex gap-2 justify-content-end">
+        <a class="btn btn-outline-primary" href="{{ url_for('admin.parts_manager') }}">{{ admin_t('Clear') }}</a>
+        <button class="btn btn-primary" type="submit">{{ admin_t('Filter') }}</button>
+      </div>
+    </div>
+  </form>
+
+  <form method="post" class="admin-panel p-0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for name, value in filters.items() %}
+      <input type="hidden" name="{{ name }}" value="{{ value }}">
+    {% endfor %}
+    <input type="hidden" name="page" value="{{ pagination.page }}">
+    <input type="hidden" name="per_page" value="{{ per_page }}">
+
+    <div class="parts-manager-toolbar">
+      <div>
+        <strong>{{ pagination.total }}</strong>
+        <span class="text-muted">{{ admin_t('matching part numbers') }}</span>
+      </div>
+      <div class="parts-manager-toolbar__actions">
+        <select class="form-select form-select-sm parts-manager-scope" name="bulk_scope">
+          <option value="selected">{{ admin_t('Visible ticked rows only') }}</option>
+          <option value="filtered">{{ admin_t('All') }} {{ pagination.total }} {{ admin_t('matching rows') }}</option>
+        </select>
+        <select class="form-select form-select-sm parts-manager-toolbar__select" name="bulk_action">
+          <option value="publish_approve">{{ admin_t('Publish and approve') }}</option>
+          <option value="publish">{{ admin_t('Publish') }}</option>
+          <option value="hide">{{ admin_t('Hide') }}</option>
+          <option value="approve">{{ admin_t('Approve') }}</option>
+          <option value="pending">{{ admin_t('Mark pending') }}</option>
+        </select>
+        <button class="btn btn-sm btn-primary" name="action" value="bulk_action" type="submit">{{ admin_t('Apply') }}</button>
+      </div>
+    </div>
+
+    <div class="parts-manager-mass-update">
+      <div>
+        <strong>{{ admin_t('Mass update field') }}</strong>
+        <p class="text-muted mb-0">{{ admin_t('Uses selected rows, or all matching rows if the checkbox above is ticked.') }}</p>
+      </div>
+      <div class="parts-manager-mass-update__controls">
+        <select class="form-select form-select-sm" name="target_field">
+          <option value="">{{ admin_t('Choose field') }}</option>
+          {% for value, label in mass_update_options.fields %}
+            <option value="{{ value }}">{{ admin_t(label) }}</option>
+          {% endfor %}
+        </select>
+        <input class="form-control form-control-sm" name="target_value" type="text" placeholder="{{ admin_t('New value') }}">
+        <select class="form-select form-select-sm" name="target_select_value">
+          <option value="">{{ admin_t('Linked record value') }}</option>
+          <optgroup label="{{ admin_t('Manufacturers') }}">
+            {% for value, label in mass_update_options.manufacturers %}
+              <option value="manufacturer:{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </optgroup>
+          <optgroup label="{{ admin_t('Series') }}">
+            {% for value, label in mass_update_options.series %}
+              <option value="product_line:{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </optgroup>
+          <optgroup label="{{ admin_t('Connector styles') }}">
+            {% for value, label in mass_update_options.connector_styles %}
+              <option value="connector_style:{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </optgroup>
+        </select>
+        <button class="btn btn-sm btn-outline-primary" name="action" value="set_field" type="submit">{{ admin_t('Update field') }}</button>
+      </div>
+    </div>
+
+    <div class="table-responsive parts-manager-table">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th><input class="form-check-input" type="checkbox" data-select-all-parts></th>
+            <th>{{ admin_t('Part number') }}</th>
+            <th>{{ admin_t('Item code') }}</th>
+            <th>{{ admin_t('Series') }}</th>
+            <th>{{ admin_t('Style') }}</th>
+            <th>{{ admin_t('Shell') }}</th>
+            <th>{{ admin_t('Layout') }}</th>
+            <th>{{ admin_t('Status') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for part in parts %}
+            {% set attributes = attribute_maps[part.id] %}
+            <tr>
+              <td><input class="form-check-input" name="part_ids" type="checkbox" value="{{ part.id }}"></td>
+              <td>
+                <strong>{{ part.display_part_number }}</strong>
+                <div class="small text-muted">{{ part.normalized_part_number }}</div>
+              </td>
+              <td>{{ part.item_code }}</td>
+              <td>{{ attributes.get('series', '') }}</td>
+              <td>{{ attributes.get('connector_style', '') }}</td>
+              <td>{{ attributes.get('shell_style', '') }}</td>
+              <td>{{ attributes.get('layout', '') }}</td>
+              <td>
+                <span class="admin-status-badge">{{ admin_t('Public') if part.public_enabled else admin_t('Hidden') }}</span>
+                <div class="small text-muted mt-1">{{ part.review_status }} / {{ part.source_status }}</div>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="8" class="text-muted">
+                {{ admin_t('No part numbers exist yet. Run the WooCommerce import once part creation is wired into the importer.') }}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="parts-manager-pagination" aria-label="Part number pages">
+      <div class="text-muted">
+        {{ admin_t('Page') }} {{ pagination.page }} {{ admin_t('of') }} {{ pagination.pages or 1 }}
+      </div>
+      <div class="btn-group">
+        {% if pagination.has_prev %}
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.parts_manager', page=pagination.prev_num, per_page=per_page, q=filters.q, public=filters.public, review_status=filters.review_status, source_status=filters.source_status, series=filters.series) }}">{{ admin_t('Previous') }}</a>
+        {% else %}
+          <button class="btn btn-sm btn-outline-primary" type="button" disabled>{{ admin_t('Previous') }}</button>
+        {% endif %}
+        {% if pagination.has_next %}
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.parts_manager', page=pagination.next_num, per_page=per_page, q=filters.q, public=filters.public, review_status=filters.review_status, source_status=filters.source_status, series=filters.series) }}">{{ admin_t('Next') }}</a>
+        {% else %}
+          <button class="btn btn-sm btn-outline-primary" type="button" disabled>{{ admin_t('Next') }}</button>
+        {% endif %}
+      </div>
+    </nav>
+  </form>
+
+  <script>
+    document.addEventListener("change", function (event) {
+      if (!event.target.matches("[data-select-all-parts]")) {
+        return;
+      }
+      document.querySelectorAll("input[name='part_ids']").forEach(function (checkbox) {
+        checkbox.checked = event.target.checked;
+      });
+    });
+  </script>
+{% endblock %}

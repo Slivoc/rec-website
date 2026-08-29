@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+{% from "admin/_icons.html" import icon %}
+
+{% block content %}
+  <div class="admin-heading">
+    <div>
+      <p class="section-kicker">{{ admin_t('Structured data') }}</p>
+      <h1>{{ admin_t('Industries') }}</h1>
+      <p class="text-muted mb-0 mt-2">{{ admin_t('Reusable industry badges that can be assigned to series.') }}</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary" href="{{ url_for('admin.dashboard') }}">{{ admin_t('Back') }}</a>
+      <a class="btn btn-primary" href="{{ url_for('admin.industry_new') }}">{{ admin_t('New industry') }}</a>
+    </div>
+  </div>
+
+  <div class="admin-panel">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>{{ admin_t('Icon') }}</th>
+            <th>{{ admin_t('Name') }}</th>
+            <th>Slug</th>
+            <th>{{ admin_t('Sort') }}</th>
+            <th>{{ admin_t('Status') }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for industry in industries %}
+            <tr>
+              <td>
+                {% if industry.icon_path %}
+                  <img class="admin-industry-icon" src="{{ url_for('public.asset_file', filename=industry.icon_path) }}" alt="">
+                {% endif %}
+              </td>
+              <td><strong>{{ industry.name }}</strong></td>
+              <td>{{ industry.slug }}</td>
+              <td>{{ industry.sort_order }}</td>
+              <td>{{ admin_t('Public') if industry.public_enabled else admin_t('Hidden') }}</td>
+              <td class="text-end">
+                <a class="admin-icon-button" href="{{ url_for('admin.industry_edit', industry_id=industry.id) }}" aria-label="Edit {{ industry.name }}" title="Edit {{ industry.name }}">{{ icon("pencil", 16) }}</a>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-muted">{{ admin_t('No industries have been created yet.') }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% macro content_card(item) %}
+  {% set translation = item.translation(language) %}
+  <div class="col-md-6 col-xl-4">
+    <a class="content-card h-100" href="{{ url_for_section(section_key, language, item.slug) }}">
+      {% if section_key == "manufacturers" and item.logo_path %}
+        {% set logo_url = public_media_url(item.logo_path) %}
+        {% if logo_url %}
+          <span class="manufacturer-card-logo">
+            <img src="{{ logo_url }}" alt="{{ item.name }} logo" loading="lazy">
+          </span>
+        {% endif %}
+      {% endif %}
+      {% if section_key == "series" and item.preview_image_path %}
+        {% set preview_url = public_media_url(item.preview_image_path) %}
+        {% if preview_url %}
+          <span class="product-line-card-image">
+            <img src="{{ preview_url }}" alt="{{ translation.title or item.name }}" loading="lazy">
+          </span>
+        {% endif %}
+      {% endif %}
+      <strong>{{ translation.title or item.name }}</strong>
+      <span>{{ translation.short_description }}</span>
+    </a>
+  </div>
+{% endmacro %}
+
+{% block content %}
+  <section class="page-heading">
+    <div class="container">
+      <p class="section-kicker">REC Connectors</p>
+      <h1>{{ sections[section_key].labels[language] }}</h1>
+    </div>
+  </section>
+  <section class="content-band">
+    <div class="container">
+      {% if section_key == "series" %}
+        {% if series_groups %}
+          <div class="series-groups">
+            {% for group in series_groups %}
+              <section class="series-group" aria-labelledby="series-group-{{ loop.index }}">
+                <div class="series-group__heading">
+                  <h2 id="series-group-{{ loop.index }}">
+                    {% if group.manufacturer and group.manufacturer.public_enabled %}
+                      <a href="{{ url_for_section('manufacturers', language, group.manufacturer.slug) }}">{{ group.label }}</a>
+                    {% else %}
+                      {{ group.label }}
+                    {% endif %}
+                  </h2>
+                  <span>{{ group['items']|length }} {{ "series" if language == "en" else "serie" }}</span>
+                </div>
+                <div class="row g-3">
+                  {% for item in group["items"] %}
+                    {{ content_card(item) }}
+                  {% endfor %}
+                </div>
+              </section>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted">{{ "No content has been published yet." if language == "en" else "Nessun contenuto è stato ancora pubblicato." }}</p>
+        {% endif %}
+      {% else %}
+        <div class="row g-3">
+          {% for item in items %}
+            {{ content_card(item) }}
+          {% else %}
+            <div class="col">
+              <p class="text-muted">No content has been published yet.</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

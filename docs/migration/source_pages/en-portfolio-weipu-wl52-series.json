@@ -1,0 +1,48 @@
+{
+  "source_url": "https://rec-connectors.com/en/portfolio/weipu-wl52-series/",
+  "final_url": "https://rec-connectors.com/en/portfolio/weipu-wl52-series/",
+  "status_code": 200,
+  "fetched_at": "2026-08-16T11:25:07+00:00",
+  "slug": "en-portfolio-weipu-wl52-series",
+  "title": "WL52 SERIES",
+  "main_content_text": "WL52 SERIES Home » WL52 SERIES » WL52 SERIES OVERVIEW WATERPROOF: yes COUPLING: threaded SHELL MATERIAL: aluminium SHELL DIAMETER: 52mm CONTACTS: 19 RATED CURRENT & VOLTAGE: 25A, 700 (DC. V /500(AC. V) IP RATING: up to IP67 LINKS DOWNLOAD CATALOGUE",
+  "headings": [
+    {
+      "level": 1,
+      "text": "WL52 SERIES"
+    },
+    {
+      "level": 4,
+      "text": "OVERVIEW"
+    },
+    {
+      "level": 4,
+      "text": "LINKS"
+    }
+  ],
+  "paragraphs": [
+    "WATERPROOF: yes",
+    "COUPLING: threaded",
+    "SHELL MATERIAL: aluminium",
+    "SHELL DIAMETER: 52mm",
+    "CONTACTS: 19",
+    "RATED CURRENT & VOLTAGE: 25A, 700 (DC. V /500(AC. V)",
+    "IP RATING: up to IP67"
+  ],
+  "tables": [],
+  "images": [
+    {
+      "url": "https://rec-connectors.com/wp-content/uploads/2020/06/WL-header.png",
+      "alt": "",
+      "title": "WL header"
+    }
+  ],
+  "assets": [
+    {
+      "url": "https://www.rec-connectors.com/wp-content/uploads/2020/06/WL-Series.pdf",
+      "text": "DOWNLOAD CATALOGUE",
+      "type": "pdf"
+    }
+  ],
+  "content_markdown": "# WL52 SERIES\n\n![](https://rec-connectors.com/wp-content/uploads/2020/06/WL-header.png)\n\n#### OVERVIEW\n\nWATERPROOF: yes\n\nCOUPLING: threaded\n\nSHELL MATERIAL: aluminium\n\nSHELL DIAMETER: 52mm\n\nCONTACTS: 19\n\nRATED CURRENT & VOLTAGE: 25A, 700 (DC. V /500(AC. V)\n\nIP RATING: up to IP67\n\n#### LINKS"
+}

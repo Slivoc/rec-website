@@ -1,0 +1,58 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ admin_t('Edit task') }} | {{ admin_t('REC Admin') }}{% endblock %}
+
+{% block content %}
+  <div class="admin-heading">
+    <div>
+      <p class="section-kicker">{{ admin_t('Collaboration') }}</p>
+      <h1>{{ admin_t('Edit task') }}</h1>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('admin.todo_list') }}">{{ admin_t('Back') }}</a>
+  </div>
+
+  <form method="post" class="admin-panel todo-edit-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label class="form-label" for="title">{{ admin_t('Task') }}</label>
+      <input class="form-control" id="title" name="title" maxlength="200" required value="{{ item.title }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="description">{{ admin_t('Notes') }}</label>
+      <textarea class="form-control" id="description" name="description" rows="6">{{ item.description }}</textarea>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label" for="status">{{ admin_t('Status') }}</label>
+        <select class="form-select" id="status" name="status">
+          {% for value, label in [("todo", "To do"), ("in_progress", "In progress"), ("done", "Done")] %}
+            <option value="{{ value }}"{{ ' selected' if item.status == value else '' }}>{{ admin_t(label) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="priority">{{ admin_t('Priority') }}</label>
+        <select class="form-select" id="priority" name="priority">
+          {% for value in ["low", "normal", "high", "urgent"] %}
+            <option value="{{ value }}"{{ ' selected' if item.priority == value else '' }}>{{ admin_t(value.title()) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="due_date">{{ admin_t('Due date') }}</label>
+        <input class="form-control" id="due_date" name="due_date" type="date" value="{{ item.due_date.isoformat() if item.due_date else '' }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="assignee_id">{{ admin_t('Assign to') }}</label>
+        <select class="form-select" id="assignee_id" name="assignee_id">
+          <option value="">{{ admin_t('Unassigned') }}</option>
+          {% for user in users %}<option value="{{ user.id }}"{{ ' selected' if item.assignee_id == user.id else '' }}>{{ user.email }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button class="btn btn-primary" type="submit">{{ admin_t('Save task') }}</button>
+      <a class="btn btn-outline-primary" href="{{ url_for('admin.todo_list') }}">{{ admin_t('Cancel') }}</a>
+    </div>
+  </form>
+{% endblock %}

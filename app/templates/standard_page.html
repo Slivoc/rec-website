@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% set content_sections = pipe_rows(translation.content_sections if translation.content_sections is defined else '', ['heading', 'body', 'image_url']) %}
+  <article>
+    <section class="page-heading">
+      <div class="container">
+        <p class="section-kicker">REC Connectors</p>
+        <h1>{{ translation.title }}</h1>
+        {% if translation.short_description %}
+          <p class="lead">{{ translation.short_description }}</p>
+        {% endif %}
+      </div>
+    </section>
+    <section class="content-band">
+      <div class="container">
+        <div class="row g-4 g-lg-5 align-items-start">
+          <div class="{{ 'col-lg-7' if page.hero_image_path else 'col-12' }}">
+            <div class="prose">
+              {{ translation.main_description | replace('\n', '<br>') | safe }}
+            </div>
+          </div>
+          {% if page.hero_image_path %}
+            {% set hero_url = public_media_url(page.hero_image_path) %}
+            {% if hero_url %}
+              <div class="col-lg-5">
+                <div class="standard-page-hero-image">
+                  <img src="{{ hero_url }}" alt="{{ translation.title }}">
+                </div>
+              </div>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </section>
+    {% if content_sections %}
+      <section class="content-band bg-cream">
+        <div class="container">
+          <div class="standard-section-grid">
+            {% for section in content_sections %}
+              <article class="standard-section-card">
+                {% if section.image_url %}
+                  {% set section_image_url = public_media_url(section.image_url) %}
+                  {% if section_image_url %}
+                    <div class="standard-section-card__image">
+                      <img src="{{ section_image_url }}" alt="{{ section.heading }}" loading="lazy">
+                    </div>
+                  {% endif %}
+                {% endif %}
+                <div class="standard-section-card__body">
+                  <h2>{{ section.heading }}</h2>
+                  {% for paragraph in section.body.split('\n\n') if paragraph %}
+                    <p>{{ paragraph }}</p>
+                  {% endfor %}
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+  </article>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <article>
+    <section class="page-heading">
+      <div class="container">
+        <p class="section-kicker">REC Connectors</p>
+        <h1>{{ translation.title }}</h1>
+        {% if translation.short_description %}
+          <p class="lead">{{ translation.short_description }}</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="content-band quality-content">
+      <div class="container">
+        {% if translation.main_description %}
+          <div class="prose quality-introduction">
+            {% for paragraph in translation.main_description.split('\n\n') %}
+              <p>{{ paragraph }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if certificates %}
+          <section class="quality-certificates" aria-labelledby="certificates-heading">
+            <h2 class="detail-section-heading" id="certificates-heading">
+              {{ translation.certificates_heading or ("Certificates" if language == "en" else "Certificati") }}
+            </h2>
+            <div class="certificate-grid">
+              {% for certificate in certificates %}
+                <a class="certificate-card" href="{{ url_for('public.asset_file', filename=certificate.document_path) }}" download>
+                  <span class="certificate-card__icon" aria-hidden="true">PDF</span>
+                  <span>
+                    <strong>{{ certificate.title(language) }}</strong>
+                    <small>{{ "Download certificate" if language == "en" else "Scarica il certificato" }}</small>
+                  </span>
+                </a>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+      </div>
+    </section>
+  </article>
+{% endblock %}

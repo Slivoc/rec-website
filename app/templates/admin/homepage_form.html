@@ -1,0 +1,56 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ admin_t('Homepage') }} | {{ admin_t('REC Admin') }}{% endblock %}
+
+{% block content %}
+  <div class="admin-heading">
+    <div>
+      <p class="section-kicker">{{ admin_t('Website') }}</p>
+      <h1>{{ admin_t('Homepage') }}</h1>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('public.home', language=admin_language()) }}">{{ admin_t('View homepage') }}</a>
+  </div>
+
+  <form method="post" class="admin-panel">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p class="text-muted">{{ admin_t('These fixed fields control the public homepage. Card fields use one item per line in the format') }} <code>Title | Description</code>.</p>
+
+    <ul class="nav nav-tabs" id="homepageLanguageTabs" role="tablist">
+      {% for language in supported_languages %}
+        <li class="nav-item" role="presentation">
+          <button class="nav-link {% if loop.first %}active{% endif %}" id="{{ language }}-tab" data-bs-toggle="tab" data-bs-target="#{{ language }}-panel" type="button" role="tab">{{ language_names[language] }}</button>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <div class="tab-content pt-3">
+      {% for language in supported_languages %}
+        {% set translation = homepage.translation(language) %}
+        <div class="tab-pane fade {% if loop.first %}show active{% endif %}" id="{{ language }}-panel" role="tabpanel" tabindex="0">
+          <div class="row g-3">
+            {% for form_field in fields %}
+              <div class="{{ 'col-12' if form_field.type == 'textarea' else 'col-md-6' }}">
+                {{ render_homepage_field(language, form_field, translation) }}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <a class="btn btn-outline-primary" href="{{ url_for('admin.dashboard') }}">{{ admin_t('Cancel') }}</a>
+      <button class="btn btn-primary" type="submit">{{ admin_t('Save homepage') }}</button>
+    </div>
+  </form>
+{% endblock %}
+
+{% macro render_homepage_field(language, form_field, translation) %}
+  {% set field_name = language ~ '_' ~ form_field.name %}
+  <label class="form-label" for="{{ field_name }}">{{ admin_t(form_field.label) }}</label>
+  {% if form_field.type == "textarea" %}
+    <textarea class="form-control" id="{{ field_name }}" name="{{ field_name }}" rows="{{ 8 if form_field.name in ['capability_cards', 'market_cards'] else 4 }}" {% if form_field.required %}required{% endif %}>{{ translation[form_field.name] or '' }}</textarea>
+  {% else %}
+    <input class="form-control" id="{{ field_name }}" name="{{ field_name }}" type="{{ form_field.type }}" value="{{ translation[form_field.name] or '' }}" {% if form_field.required %}required{% endif %}>
+  {% endif %}
+{% endmacro %}

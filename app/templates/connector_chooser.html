@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="page-heading">
+    <div class="container">
+      <p class="section-kicker">{{ labels["kicker"] }}</p>
+      <h1>{{ labels["title"] }}</h1>
+      <p class="lead">{{ labels["intro"] }}</p>
+    </div>
+  </section>
+
+  <section class="content-band">
+    <div class="container">
+      <form class="chooser-layout" method="get">
+        <section class="chooser-filters">
+          <div class="chooser-filters__heading">
+            <h2>{{ labels["filters"] }}</h2>
+            <a href="{{ url_for_connector_chooser(language) }}">{{ labels["clear"] }}</a>
+          </div>
+          <div class="chooser-filter-grid">
+            <div class="chooser-filter">
+              <label class="form-label" for="q">{{ labels["search"] }}</label>
+              <input class="form-control" id="q" name="q" type="search" value="{{ search }}">
+            </div>
+            {% for key, filter_labels in filters %}
+              <div class="chooser-filter">
+                <label class="form-label" for="{{ key }}">{{ filter_labels[language] }}</label>
+                <select class="form-select" id="{{ key }}" name="{{ key }}">
+                  <option value=""></option>
+                  {% for option in filter_options[key] %}
+                    <option value="{{ option }}" {% if selected_filters[key] == option %}selected{% endif %}>{{ option }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            {% endfor %}
+          </div>
+          <div class="chooser-filter-actions">
+            <button class="btn btn-primary" type="submit">{{ labels["apply"] }}</button>
+          </div>
+        </section>
+
+        <section class="chooser-results">
+          <div class="chooser-results__heading">
+            <div>
+              <h2>{{ labels["results"] }}</h2>
+              <p>{{ result_count }} {{ labels["results"]|lower }}</p>
+            </div>
+            {% if result_count > 200 %}
+              <span>{{ labels["limited"] }}</span>
+            {% endif %}
+          </div>
+
+          {% if parts %}
+            <div class="table-responsive chooser-table">
+              <table class="table align-middle">
+                <thead>
+                  <tr>
+                    <th>{{ labels["part_number"] }}</th>
+                    <th>{{ labels["item_code"] }}</th>
+                    <th>{{ labels["manufacturer"] }}</th>
+                    <th>{{ filters[0][1][language] }}</th>
+                    <th>{{ filters[2][1][language] }}</th>
+                    <th>{{ filters[5][1][language] }}</th>
+                    <th>{{ filters[3][1][language] }}</th>
+                    <th>{{ filters[8][1][language] }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for part in parts %}
+                    {% set attributes = result_attributes[part.id] %}
+                    <tr>
+                      <td><strong><a href="{{ url_for_part(language, part.normalized_part_number) }}">{{ part.display_part_number }}</a></strong></td>
+                      <td>{{ part.item_code }}</td>
+                      <td>{{ part.manufacturer.name if part.manufacturer else attributes.get('manufacturer', '') }}</td>
+                      <td>{{ attributes.get('series', '') }}</td>
+                      <td>{{ attributes.get('shell_style', '') }}</td>
+                      <td>{{ attributes.get('layout', '') }}</td>
+                      <td>{{ attributes.get('contact_gender', '') }}</td>
+                      <td>{{ attributes.get('plating', '') }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="chooser-empty">
+              <h3>{{ labels["no_results"] }}</h3>
+              <p>{{ labels["empty"] }}</p>
+            </div>
+          {% endif %}
+        </section>
+      </form>
+    </div>
+  </section>
+{% endblock %}
