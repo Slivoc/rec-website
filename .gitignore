@@ -5,6 +5,7 @@
 !/backups/.gitkeep
 
 .env
+.venv/
 .vscode/
 instance/
 __pycache__/
