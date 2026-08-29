@@ -35,9 +35,11 @@ systemctl restart rec-website
 systemctl reload nginx
 
 curl --fail --silent --show-error --head \
+    --retry 10 --retry-delay 1 --retry-all-errors \
     --resolve "$demo_hostname:443:127.0.0.1" \
     "https://$demo_hostname/en" >/dev/null
 curl --fail --silent --show-error --head \
+    --retry 10 --retry-delay 1 --retry-all-errors \
     --resolve "$demo_hostname:443:127.0.0.1" \
     "https://$demo_hostname/it" >/dev/null
 
