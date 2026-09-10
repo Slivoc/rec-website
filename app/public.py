@@ -4,6 +4,7 @@ from flask import Blueprint, abort, current_app, redirect, render_template, requ
 from sqlalchemy.orm import joinedload
 
 from .content import PUBLIC_SECTIONS, SUPPORTED_LANGUAGES, UI_TEXT
+from .hermetic_content import HERMETIC_SLUG
 from .models import (
     ConnectorStyle,
     HomePage,
@@ -523,11 +524,12 @@ def render_content_detail(language, section_key, model, slug):
         )
     if section_key == "series":
         return render_template(
-            "rms_product_line.html",
+            "hermetic_connectors.html" if item.slug == HERMETIC_SLUG else "rms_product_line.html",
             language=language,
             section_key=section_key,
             title=translation.seo_title or translation.title or item.name,
             meta_description=translation.seo_description or translation.short_description,
+            canonical_url=url_for_section(section_key, language, item.slug, _external=True),
             alternate_url=url_for_section(section_key, other_language(language), item.slug),
             item=item,
             translation=translation,

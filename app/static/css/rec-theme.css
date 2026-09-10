@@ -34,6 +34,119 @@
   --rec-font-body: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
+/* Hermetic connector range: fixed photographic layout. */
+.hermetic-hero {
+  padding: 2rem 0 4rem;
+  background: var(--rec-cream);
+  border-bottom: 1px solid var(--rec-border);
+}
+
+.hermetic-back {
+  display: inline-block;
+  margin-bottom: 2rem;
+  font-size: .85rem;
+  text-decoration: none;
+}
+
+.hermetic-hero h1 {
+  color: var(--rec-primary-dark);
+  font-size: clamp(2.6rem, 5vw, 4.5rem);
+  line-height: 1.06;
+  margin-bottom: 1.5rem;
+}
+
+.hermetic-hero .lead {
+  color: var(--rec-muted);
+  font-size: 1.1rem;
+  line-height: 1.8;
+  max-width: 36rem;
+}
+
+.hermetic-hero__image {
+  overflow: hidden;
+  background: var(--rec-white);
+  border: 1px solid var(--rec-border);
+  border-radius: var(--rec-radius-lg);
+}
+
+.hermetic-hero__image img,
+.hermetic-format__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+
+.hermetic-introduction {
+  background: var(--rec-white);
+}
+
+.hermetic-small-heading {
+  color: var(--rec-primary);
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.hermetic-formats {
+  scroll-margin-top: 6rem;
+}
+
+.hermetic-format {
+  overflow: hidden;
+  background: var(--rec-white);
+  border: 1px solid var(--rec-border);
+  border-radius: var(--rec-radius);
+}
+
+.hermetic-format__image {
+  display: block;
+  border-bottom: 1px solid var(--rec-border);
+}
+
+.hermetic-format__image:focus-visible {
+  outline: 3px solid var(--rec-accent);
+  outline-offset: -3px;
+}
+
+.hermetic-format__body {
+  padding: 1.5rem;
+}
+
+.hermetic-format h3 {
+  color: var(--rec-primary-dark);
+  font-size: 1.5rem;
+  margin-bottom: .75rem;
+}
+
+.hermetic-format p {
+  color: var(--rec-muted);
+  font-size: .92rem;
+  line-height: 1.75;
+  margin: 0;
+}
+
+.hermetic-enquiry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: var(--rec-primary-light);
+  border-radius: var(--rec-radius-lg);
+}
+
+.hermetic-enquiry h2 {
+  color: var(--rec-primary);
+}
+
+.hermetic-enquiry p {
+  max-width: 42rem;
+  margin: 0;
+  line-height: 1.8;
+}
+
 /* ─── Reset & Base ─── */
 body {
   font-family: var(--rec-font-body);

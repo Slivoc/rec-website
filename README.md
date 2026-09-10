@@ -67,6 +67,8 @@ Public demo pages start at:
 - `/it`
 - `/en/manufacturers`
 - `/en/series`
+- `/en/series/hermetic-connectors`
+- `/it/serie/hermetic-connectors`
 - `/en/connector-styles`
 - `/en/parts/<normalized-part-number>`
 - `/en/our-team`
@@ -76,6 +78,15 @@ Public demo pages start at:
 - `/admin/quality`
 
 ## Current Phase 1 Scope
+
+The Hermetic connectors range is created by `upgrade-db` and is editable under
+**Admin → Series → Hermetic connectors**. Edit the English and Italian page
+introductions, key features, SEO fields and illustrated **Feature sections** there.
+The range uses a fixed photographic template and has no assigned manufacturer.
+Its photographs come from `assets/images/products/Hermetic/`; the M12, 26482 and
+D38999 labels describe formats identified in the supplied filenames, without
+asserting qualification, interchangeability or performance ratings. Re-running
+the migration preserves staff edits.
 
 The first scaffold includes fixed public templates and fixed admin editors for:
 

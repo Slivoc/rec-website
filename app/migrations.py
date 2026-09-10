@@ -28,6 +28,7 @@ WEIPU_CONTENT_VERSION = "20260816_04_weipu_manufacturer_content"
 WEIPU_SERIES_CONTENT_VERSION = "20260816_05_weipu_series_content"
 WEIPU_RANGE_REFRESH_VERSION = "20260816_06_weipu_range_refresh"
 DDK_SERIES_CONTENT_VERSION = "20260816_07_ddk_series_content"
+HERMETIC_CONTENT_VERSION = "20260910_01_hermetic_connectors"
 
 
 def apply_pending_migrations():
@@ -88,6 +89,12 @@ def apply_pending_migrations():
         series = apply_ddk_series_content()
         messages.append(f"DDK Series content: {len(series)} bilingual pages populated.")
         db.session.add(SchemaMigration(version=DDK_SERIES_CONTENT_VERSION))
+    if HERMETIC_CONTENT_VERSION not in applied:
+        from .hermetic_content import ensure_hermetic_content
+
+        ensure_hermetic_content()
+        messages.append("Hermetic connectors: brand-neutral bilingual page created.")
+        db.session.add(SchemaMigration(version=HERMETIC_CONTENT_VERSION))
     return messages
 
 

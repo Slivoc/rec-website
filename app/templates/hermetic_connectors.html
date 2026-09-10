@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% set formats = pipe_rows(translation.feature_sections, ['heading', 'body', 'image_url']) %}
+  {% set hero_url = public_media_url(item.hero_image_path or item.preview_image_path) %}
+  {% set contact_url = url_for_team(language) %}
+  <article class="hermetic-page">
+    <section class="hermetic-hero">
+      <div class="container">
+        <a class="hermetic-back" href="{{ url_for_section('series', language) }}">&larr; {{ 'All series' if language == 'en' else 'Tutte le serie' }}</a>
+        <div class="row g-4 g-lg-5 align-items-center">
+          <div class="col-lg-6 hermetic-hero__copy">
+            <p class="section-kicker">{{ 'Available through REC' if language == 'en' else 'Disponibili tramite REC' }}</p>
+            <h1>{{ translation.title or item.name }}</h1>
+            {% if translation.short_description %}<p class="lead">{{ translation.short_description }}</p>{% endif %}
+            <div class="d-flex flex-wrap gap-3 mt-4">
+              <a class="btn btn-primary" href="{{ contact_url }}">{{ 'Discuss your requirements' if language == 'en' else 'Parlaci delle tue esigenze' }}</a>
+              {% if formats %}<a class="btn btn-outline-primary btn-on-light" href="#hermetic-formats">{{ 'Explore the range' if language == 'en' else 'Scopri la gamma' }}</a>{% endif %}
+            </div>
+          </div>
+          {% if hero_url %}
+            <div class="col-lg-6">
+              <div class="hermetic-hero__image">
+                <img src="{{ hero_url }}" alt="{{ 'Selection of hermetic circular connectors with different contact arrangements' if language == 'en' else 'Selezione di connettori ermetici circolari con diverse disposizioni dei contatti' }}" width="1200" height="900" fetchpriority="high">
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <section class="content-band hermetic-introduction">
+      <div class="container">
+        <div class="row g-4 g-lg-5">
+          <div class="col-lg-8 prose">
+            {% for paragraph in translation.main_description.split('\n\n') if paragraph %}<p>{{ paragraph }}</p>{% endfor %}
+          </div>
+          {% if translation.key_features %}
+            <div class="col-lg-4">
+              <h2 class="hermetic-small-heading">{{ ui[language].features }}</h2>
+              <ul class="detail-list">
+                {% for feature in translation.key_features.splitlines() if feature %}<li>{{ feature }}</li>{% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    {% if formats %}
+      <section class="content-band hermetic-formats" id="hermetic-formats" aria-labelledby="hermetic-formats-heading">
+        <div class="container">
+          <div class="section-heading">
+            <p class="section-kicker">{{ 'Explore the range' if language == 'en' else 'Scopri la gamma' }}</p>
+            <h2 id="hermetic-formats-heading">{{ 'Connector and feedthrough formats' if language == 'en' else 'Formati di connettori e passanti' }}</h2>
+          </div>
+          <div class="row g-4">
+            {% for format in formats %}
+              <div class="col-md-6 col-xl-4">
+                <article class="hermetic-format h-100">
+                  {% set image_url = public_media_url(format.image_url) %}
+                  {% if image_url %}
+                    <a class="hermetic-format__image" href="{{ image_url }}" target="_blank" rel="noopener" aria-label="{{ ('View image: ' if language == 'en' else 'Visualizza immagine: ') ~ format.heading }}">
+                      <img src="{{ image_url }}" alt="{{ format.heading }}" width="800" height="600" loading="lazy" decoding="async">
+                    </a>
+                  {% endif %}
+                  <div class="hermetic-format__body">
+                    <h3>{{ format.heading }}</h3>
+                    <p>{{ format.body }}</p>
+                  </div>
+                </article>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="content-band">
+      <div class="container">
+        {% if translation.applications %}
+          <h2>{{ ui[language].applications }}</h2>
+          <ul class="detail-list mb-5">
+            {% for application in translation.applications.splitlines() if application %}<li>{{ application }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+        <div class="hermetic-enquiry">
+          <div>
+            <h2>{{ 'Looking for a hermetic connection?' if language == 'en' else 'Cerchi una connessione ermetica?' }}</h2>
+            <p>{{ 'Send us your drawing or connector reference, contact layout and operating requirements. Our team will help you identify the available options.' if language == 'en' else 'Inviaci il disegno o il riferimento del connettore, la disposizione dei contatti e i requisiti operativi. Il nostro team ti aiuterà a individuare le opzioni disponibili.' }}</p>
+          </div>
+          <a class="btn btn-primary" href="{{ contact_url }}">{{ 'Contact the REC team' if language == 'en' else 'Contatta il team REC' }}</a>
+        </div>
+      </div>
+    </section>
+  </article>
+{% endblock %}
