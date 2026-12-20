@@ -46,6 +46,7 @@ def register_commands(app):
         db.create_all()
         ensure_quality_page()
         statements = [
+            "ALTER TABLE connector_styles ADD COLUMN IF NOT EXISTS preview_image_path VARCHAR(500) NOT NULL DEFAULT ''",
             "ALTER TABLE product_lines ADD COLUMN IF NOT EXISTS preview_image_path VARCHAR(500) NOT NULL DEFAULT ''",
             "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS phone VARCHAR(80) NOT NULL DEFAULT ''",
             "ALTER TABLE team_members ADD COLUMN IF NOT EXISTS email VARCHAR(255) NOT NULL DEFAULT ''",
@@ -92,15 +93,13 @@ def seed_product_line_demo_assets():
         (
             "Defence",
             "defence",
-            "images/products/RMS/demo/industry-defence-transparent.png",
             10,
             "Proven reliability",
-            "Affidabilita comprovata",
+            "Affidabilità comprovata",
         ),
         (
             "Industrial equipment",
             "industrial-equipment",
-            "images/products/RMS/demo/industry-industrial-transparent.png",
             20,
             "Built for performance",
             "Costruiti per prestazioni",
@@ -108,7 +107,6 @@ def seed_product_line_demo_assets():
         (
             "Power systems",
             "power-systems",
-            "images/products/RMS/demo/industry-power-transparent.png",
             30,
             "Secure connections",
             "Connessioni sicure",
@@ -116,46 +114,37 @@ def seed_product_line_demo_assets():
         (
             "Harsh environments",
             "harsh-environments",
-            "images/products/RMS/demo/industry-harsh-transparent.png",
             40,
             "Engineered to endure",
             "Progettati per resistere",
         ),
     ]
     industries = {}
-    for name, slug, icon_path, sort_order, _tagline_en, _tagline_it in industry_rows:
+    for name, slug, sort_order, _tagline_en, _tagline_it in industry_rows:
         industry = Industry.query.filter_by(slug=slug).first()
         if industry is None:
-            industry = Industry(name=name, slug=slug)
+            industry = Industry(
+                name=name,
+                slug=slug,
+                icon_path=f"images/industries/outline/{slug}.svg",
+                sort_order=sort_order,
+            )
             db.session.add(industry)
-        industry.name = name
-        industry.icon_path = icon_path
-        industry.sort_order = sort_order
-        industry.public_enabled = True
         industries[slug] = industry
 
     rms = ProductLine.query.filter_by(slug="rec-rms").first()
     if rms is None:
         return
-    if not rms.hero_image_path:
-        rms.hero_image_path = "images/products/RMS/demo/rms-hero-updated-background.png"
-    if not rms.hero_image_position:
-        rms.hero_image_position = "center center"
-    if rms.hero_overlay_strength is None:
-        rms.hero_overlay_strength = 42
-    else:
-        rms.hero_overlay_strength = min(rms.hero_overlay_strength, 42)
-
     existing_links = {
         link.industry.slug: link
         for link in rms.industry_links
         if link.industry is not None
     }
-    for name, slug, _icon_path, sort_order, tagline_en, tagline_it in industry_rows:
-        link = existing_links.get(slug)
-        if link is None:
-            link = ProductLineIndustry(industry=industries[slug])
-            rms.industry_links.append(link)
-        link.sort_order = sort_order
-        link.tagline_en = tagline_en
-        link.tagline_it = tagline_it
+    for _name, slug, sort_order, tagline_en, tagline_it in industry_rows:
+        if slug not in existing_links:
+            rms.industry_links.append(ProductLineIndustry(
+                industry=industries[slug],
+                sort_order=sort_order,
+                tagline_en=tagline_en,
+                tagline_it=tagline_it,
+            ))

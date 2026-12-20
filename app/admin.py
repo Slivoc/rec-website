@@ -298,7 +298,7 @@ CONTENT_TYPES = {
                 accept="image/*,.svg",
                 help_text="Optional. A new upload replaces the preview image path or URL.",
             ),
-            field("hero_image_path", "Hero image path", help_text="Served from assets/, for example images/products/RMS/demo/rms-hero-updated-background.png"),
+            field("hero_image_path", "Hero image path", help_text="Optional path in assets/. Leave blank to use the default product photography."),
             field(
                 "hero_image_file",
                 "Upload hero image",
@@ -325,6 +325,15 @@ CONTENT_TYPES = {
             field("name", "Connector style name", required=True),
             field("standard_code", "Standard/specification code"),
             field("slug", "Slug"),
+            field(
+                "preview_image_file",
+                "Upload preview image",
+                "image",
+                target="preview_image_path",
+                upload_dir="images/products/connector-styles",
+                accept=".jpg,.jpeg,.png,.webp,.gif",
+                help_text="Optional. Choose a JPG, PNG, WebP or GIF for this connector style.",
+            ),
             field("public_enabled", "Public page enabled", "checkbox"),
             field("show_in_list", "Show in connector style list", "checkbox"),
             field("sort_order", "Sort order", "number"),
@@ -1038,6 +1047,11 @@ def content_edit(content_type, item_id):
 def edit_item(content_type, spec, item, is_new):
     if request.method == "POST":
         validate_csrf()
+        if content_type == "connector-styles":
+            manufacturer_ids = request.form.getlist("related_manufacturer_ids", type=int)
+            item.related_manufacturers = Manufacturer.query.filter(
+                Manufacturer.id.in_(manufacturer_ids)
+            ).all()
         apply_form(item, spec)
         if content_type == "series":
             replace_product_line_industries(item)
@@ -1069,14 +1083,17 @@ def edit_item(content_type, spec, item, is_new):
 def apply_form(item, spec):
     for form_field in spec["base_fields"]:
         name = form_field["name"]
-        if form_field["type"] == "file":
+        if form_field["type"] in {"file", "image"}:
             uploaded_path = save_uploaded_asset(
                 name,
                 form_field["upload_dir"],
                 slugify(getattr(item, "slug", "") or getattr(item, "name", "") or "asset"),
+                image_only=form_field["type"] == "image",
             )
             if uploaded_path:
                 setattr(item, form_field["target"] or name, uploaded_path)
+            elif form_field["type"] == "image" and f"remove_{name}" in request.form:
+                setattr(item, form_field["target"], "")
             continue
         if form_field["type"] == "checkbox":
             value = name in request.form
@@ -1168,7 +1185,21 @@ def replace_product_line_industries(product_line):
         product_line.industry_links.append(link)
 
 
-def save_uploaded_asset(field_name, upload_dir, name_hint):
+def matches_image_format(uploaded_file, extension):
+    header = uploaded_file.stream.read(16)
+    uploaded_file.stream.seek(0)
+    if extension in {".jpg", ".jpeg"}:
+        return header.startswith(b"\xff\xd8\xff")
+    if extension == ".png":
+        return header.startswith(b"\x89PNG\r\n\x1a\n")
+    if extension == ".gif":
+        return header.startswith((b"GIF87a", b"GIF89a"))
+    if extension == ".webp":
+        return header.startswith(b"RIFF") and header[8:16] in {b"WEBPVP8 ", b"WEBPVP8L", b"WEBPVP8X"}
+    return False
+
+
+def save_uploaded_asset(field_name, upload_dir, name_hint, *, image_only=False):
     uploaded_file = request.files.get(field_name)
     if uploaded_file is None or not uploaded_file.filename:
         return ""
@@ -1176,6 +1207,9 @@ def save_uploaded_asset(field_name, upload_dir, name_hint):
     if not original_name:
         return ""
     extension = Path(original_name).suffix.lower()
+    if image_only and not matches_image_format(uploaded_file, extension):
+        flash(admin_t("Preview image skipped. Choose a valid JPG, PNG, WebP or GIF."), "warning")
+        return ""
     if extension not in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".pdf"}:
         flash(admin_t("Skipped unsupported upload type for {field}.", field=field_name), "warning")
         return ""

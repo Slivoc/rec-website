@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_series_preview.html" import series_preview with context %}
 
 {% block content %}
   <article>
@@ -14,7 +15,7 @@
 
     <section class="content-band">
       <div class="container">
-        <div class="row g-5 align-items-start">
+        <div class="row g-4 g-lg-5 align-items-start">
           <div class="col-lg-8">
             {% if translation.main_description %}
               <div class="prose">
@@ -25,7 +26,9 @@
           <aside class="col-lg-4">
             <div class="side-panel">
               <h2>{{ 'REC branded products' if language == 'en' else 'Prodotti a marchio REC' }}</h2>
-              <span>{{ 'Editable page content with selected series.' if language == 'en' else 'Contenuto modificabile con serie selezionate.' }}</span>
+              <a href="{{ url_for_section('manufacturers', language, 'rec-connectors') }}">
+                {{ 'Explore REC connector ranges' if language == 'en' else 'Scopri le gamme di connettori REC' }}
+              </a>
               {% if translation.brochure_url %}
                 <a href="{{ translation.brochure_url }}" rel="noopener" target="_blank">{{ translation.brochure_label or ('Download brochure' if language == 'en' else 'Scarica brochure') }}</a>
               {% endif %}
@@ -48,21 +51,14 @@
           {% for product_line in product_lines %}
             {% set product_translation = product_line.translation(language) %}
             <a class="branded-product-card" href="{{ url_for_section('series', language, product_line.slug) }}">
-              {% if product_line.preview_image_path %}
-                {% set preview_url = public_media_url(product_line.preview_image_path) %}
-                {% if preview_url %}
-                  <div class="branded-product-card__image">
-                    <img src="{{ preview_url }}" alt="{{ product_translation.title or product_line.name }}" loading="lazy">
-                  </div>
-                {% endif %}
-              {% endif %}
+              {{ series_preview(product_line) }}
               <span>{{ product_line.manufacturer.name if product_line.manufacturer else 'REC' }}</span>
               <strong>{{ product_translation.title or product_line.name }}</strong>
               {% if product_translation.short_description %}
                 <p>{{ product_translation.short_description }}</p>
               {% endif %}
               {% if product_line.connector_style %}
-                <em>{{ product_line.connector_style.name }}</em>
+                <em>{{ product_line.connector_style.translation(language).title or product_line.connector_style.name }}</em>
               {% endif %}
             </a>
           {% else %}

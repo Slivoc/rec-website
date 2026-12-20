@@ -79,18 +79,18 @@ RB_LAYOUTS = """10S-2 | A | 1 | 16: 1
 28-22 | D | 6 | 4: 3, 16: 3"""
 
 
-RB_SHELL_STYLES_EN = """Plugs | RB3106 | Straight plug | Yes | - | images/products/RB/Removed BG/RB3106-removebg-preview.png
-Plugs | RB3108 | 90-degree plug | Yes | - | images/products/RB/Removed BG/RB3108-removebg-preview.png
-Receptacles | RB3100 | Wall-mount receptacle | Yes | - | images/products/RB/Removed BG/RB3100-removebg-preview.png
-Receptacles | RB3101 | In-line receptacle | Yes | - | images/products/RB/Removed BG/RB3101-removebg-preview.png
-Receptacles | RB3102 | Box-mount receptacle | No | - | images/products/RB/Removed BG/RB3102-removebg-preview.png"""
+RB_SHELL_STYLES_EN = """Plugs | RB3106 | Straight plug | Yes | - | images/products/RB/enhanced/rb3106.webp
+Plugs | RB3108 | 90-degree plug | Yes | - | images/products/RB/enhanced/rb3108.webp
+Receptacles | RB3100 | Wall-mount receptacle | Yes | - |
+Receptacles | RB3101 | In-line receptacle | Yes | - | images/products/RB/enhanced/rb3101.webp
+Receptacles | RB3102 | Box-mount receptacle | No | - | images/products/RB/enhanced/rb3102.webp"""
 
 
-RB_SHELL_STYLES_IT = """Spine | RB3106 | Spina diritta | Sì | - | images/products/RB/Removed BG/RB3106-removebg-preview.png
-Spine | RB3108 | Spina a 90 gradi | Sì | - | images/products/RB/Removed BG/RB3108-removebg-preview.png
-Prese | RB3100 | Presa da parete | Sì | - | images/products/RB/Removed BG/RB3100-removebg-preview.png
-Prese | RB3101 | Presa volante | Sì | - | images/products/RB/Removed BG/RB3101-removebg-preview.png
-Prese | RB3102 | Presa da pannello | No | - | images/products/RB/Removed BG/RB3102-removebg-preview.png"""
+RB_SHELL_STYLES_IT = """Spine | RB3106 | Spina diritta | Sì | - | images/products/RB/enhanced/rb3106.webp
+Spine | RB3108 | Spina a 90 gradi | Sì | - | images/products/RB/enhanced/rb3108.webp
+Prese | RB3100 | Presa da parete | Sì | - |
+Prese | RB3101 | Presa volante | Sì | - | images/products/RB/enhanced/rb3101.webp
+Prese | RB3102 | Presa da pannello | No | - | images/products/RB/enhanced/rb3102.webp"""
 
 
 RB_CLASSES_EN = """A | Includes a backshell for a cable clamp
@@ -159,9 +159,7 @@ def apply_rb_series_content():
         raise RuntimeError("Canonical RB Series record is missing.")
 
     series.name = "RB"
-    series.preview_image_path = (
-        "images/products/RB/Removed BG/RB3106-removebg-preview.png"
-    )
+    series.preview_image_path = "images/products/RB/enhanced/rb3106.webp"
     series.public_enabled = True
     series.show_in_list = True
     series.sort_order = 20

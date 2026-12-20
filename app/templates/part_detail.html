@@ -6,16 +6,29 @@
 
 {% block content %}
   <article>
-    <section class="page-heading product-heading">
-      <div class="container">
-        <nav class="product-breadcrumb" aria-label="{{ 'Breadcrumb' if language == 'en' else 'Percorso di navigazione' }}">
-          <a href="{{ url_for_connector_chooser(language) }}">{{ labels["back_to_chooser"] }}</a>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{{ part.display_part_number }}</span>
-        </nav>
-        <p class="section-kicker">{{ labels["kicker"] }}</p>
-        <h1>{{ part.display_part_number }}</h1>
-        <p class="lead">{{ labels["intro"] }} <strong>{{ part.display_part_number }}</strong>.</p>
+    <section class="page-heading product-heading{% if part_photo %} product-heading--photo{% endif %}">
+      <div class="container product-heading__inner">
+        <div class="product-heading__copy">
+          <nav class="product-breadcrumb" aria-label="{{ 'Breadcrumb' if language == 'en' else 'Percorso di navigazione' }}">
+            <a href="{{ url_for_connector_chooser(language) }}">{{ labels["back_to_chooser"] }}</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{{ part.display_part_number }}</span>
+          </nav>
+          <p class="section-kicker">{{ labels["kicker"] }}</p>
+          <h1>{{ part.display_part_number }}</h1>
+          {% set shell = attribute_text('shell_style', attributes.get('shell_style', ''), language) %}
+          {% set summary = [manufacturer_name, attributes.get('series'), shell | capitalize] | select | join(' · ') %}
+          {% if summary %}<p class="lead mb-0">{{ summary }}</p>{% endif %}
+        </div>
+        {% if part_photo %}
+          <figure class="product-photo">
+            <img src="{{ part_photo.url }}" alt="{{ part_photo.caption }}" fetchpriority="high">
+            <figcaption>
+              <strong>{{ part_photo.caption }}</strong>
+              {{ part_photo.note }}
+            </figcaption>
+          </figure>
+        {% endif %}
       </div>
     </section>
 

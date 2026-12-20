@@ -1,26 +1,22 @@
 {% extends "base.html" %}
+{% from "_series_preview.html" import series_preview with context %}
 
 {% macro content_card(item) %}
   {% set translation = item.translation(language) %}
-  <div class="col-md-6 col-xl-4">
+  <div class="col-md-6 col-xl-4" {% if section_key == "series" %}data-series="{{ item.name }}"{% endif %}>
     <a class="content-card h-100" href="{{ url_for_section(section_key, language, item.slug) }}">
       {% if section_key == "manufacturers" and item.logo_path %}
         {% set logo_url = public_media_url(item.logo_path) %}
         {% if logo_url %}
           <span class="manufacturer-card-logo">
-            <img src="{{ logo_url }}" alt="{{ item.name }} logo" loading="lazy">
+            <img src="{{ logo_url }}" alt="" loading="lazy">
           </span>
         {% endif %}
       {% endif %}
-      {% if section_key == "series" and item.preview_image_path %}
-        {% set preview_url = public_media_url(item.preview_image_path) %}
-        {% if preview_url %}
-          <span class="product-line-card-image">
-            <img src="{{ preview_url }}" alt="{{ translation.title or item.name }}" loading="lazy">
-          </span>
-        {% endif %}
+      {% if section_key == "series" %}
+        {{ series_preview(item) }}
       {% endif %}
-      <strong>{{ translation.title or item.name }}</strong>
+      <strong>{{ translation.title or item.name }}<span class="card-arrow" aria-hidden="true">&rarr;</span></strong>
       <span>{{ translation.short_description }}</span>
     </a>
   </div>
@@ -29,17 +25,31 @@
 {% block content %}
   <section class="page-heading">
     <div class="container">
-      <p class="section-kicker">REC Connectors</p>
-      <h1>{{ sections[section_key].labels[language] }}</h1>
+      <div class="row align-items-center justify-content-between g-4">
+        <div class="col-lg-6">
+          <p class="section-kicker">REC Connectors</p>
+          <h1>{{ sections[section_key].labels[language] }}</h1>
+        </div>
+        {% if series_groups %}
+          <div class="col-lg-5" id="series-filter" hidden>
+            <label for="series-term" class="form-label text-white fw-semibold">
+              {{ "Filter by series or manufacturer" if language == "en" else "Filtra per serie o produttore" }}
+            </label>
+            <input type="search" class="form-control" aria-controls="series-list" id="series-term"
+                   placeholder="{{ 'Try CM10, AirBorn or 38999' if language == 'en' else 'Prova CM10, AirBorn o 38999' }}">
+          </div>
+        {% endif %}
+      </div>
     </div>
   </section>
   <section class="content-band">
     <div class="container">
       {% if section_key == "series" %}
         {% if series_groups %}
-          <div class="series-groups">
+          <p id="series-count" class="text-muted" role="status" hidden></p>
+          <div class="series-groups" id="series-list">
             {% for group in series_groups %}
-              <section class="series-group" aria-labelledby="series-group-{{ loop.index }}">
+              <section class="series-group" data-maker="{{ group.manufacturer.name if group.manufacturer else '' }}" aria-labelledby="series-group-{{ loop.index }}">
                 <div class="series-group__heading">
                   <h2 id="series-group-{{ loop.index }}">
                     {% if group.manufacturer and group.manufacturer.public_enabled %}
@@ -48,9 +58,9 @@
                       {{ group.label }}
                     {% endif %}
                   </h2>
-                  <span>{{ group['items']|length }} {{ "series" if language == "en" else "serie" }}</span>
+                  <span><b>{{ group['items']|length }}</b> {{ "series" if language == "en" else "serie" }}</span>
                 </div>
-                <div class="row g-3">
+                <div class="row g-4">
                   {% for item in group["items"] %}
                     {{ content_card(item) }}
                   {% endfor %}
@@ -58,11 +68,44 @@
               </section>
             {% endfor %}
           </div>
+          <script type="module">
+            const term = document.getElementById("series-term");
+            const count = document.getElementById("series-count");
+            const groups = document.querySelectorAll("#series-list .series-group");
+            const normalise = value => value.toLowerCase().replace(/[\s./-]+/g, "");
+            const codes = new Set(Array.from(document.querySelectorAll("[data-series]"),
+              card => normalise(card.dataset.series)));
+            function filterSeries() {
+              const query = normalise(term.value);
+              let total = 0;
+              for (const group of groups) {
+                let matches = 0;
+                for (const card of group.querySelectorAll("[data-series]")) {
+                  const code = normalise(card.dataset.series);
+                  const name = normalise(group.dataset.maker + " " + card.dataset.series);
+                  card.hidden = codes.has(query)
+                    ? code !== query
+                    : !name.includes(query) && !normalise(card.querySelector("strong").textContent).includes(query);
+                  if (!card.hidden) matches++;
+                }
+                total += matches;
+                group.hidden = matches === 0;
+                group.querySelector(".series-group__heading b").textContent = matches;
+              }
+              count.hidden = !query;
+              count.textContent = total
+                ? "{{ 'Matching series' if language == 'en' else 'Serie trovate' }} (" + total + ")"
+                : "{{ 'No matches. Try another code or manufacturer.' if language == 'en' else 'Nessun risultato. Prova un altro codice o produttore.' }}";
+            }
+            document.getElementById("series-filter").hidden = false;
+            term.addEventListener("input", filterSeries);
+            filterSeries();
+          </script>
         {% else %}
           <p class="text-muted">{{ "No content has been published yet." if language == "en" else "Nessun contenuto è stato ancora pubblicato." }}</p>
         {% endif %}
       {% else %}
-        <div class="row g-3">
+        <div class="row g-4">
           {% for item in items %}
             {{ content_card(item) }}
           {% else %}

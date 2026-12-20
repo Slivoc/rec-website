@@ -1,0 +1,14 @@
+<nav class="series-nav" aria-label="{{ 'On this page' if language == 'en' else 'In questa pagina' }}">
+  <a class="series-back" href="{{ url_for_section('series', language) }}">
+    <span aria-hidden="true">←</span> {{ 'All series' if language == 'en' else 'Tutte le serie' }}
+  </a>
+  <div class="series-jumps">
+    {% if specs %}<a href="#specifications">{{ spec_title }}</a>{% endif %}
+    {% if translation.key_features %}<a href="#features">{{ ui[language].features }}</a>{% endif %}
+    {% if shell_styles %}<a href="#shell-styles">{{ shell_title }}</a>{% endif %}
+    {% if connector_classes %}<a href="#classes">{{ class_title }}</a>{% endif %}
+    {% if layouts %}<a href="#layouts">{{ layout_title }}</a>{% endif %}
+    {% if platings %}<a href="#platings">{{ plating_title }}</a>{% endif %}
+    {% if translation.applications %}<a href="#applications">{{ ui[language].applications }}</a>{% endif %}
+  </div>
+</nav>

@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 
+{% block head_extra %}
+  <script src="{{ url_for('static', filename='js/connector-chooser.js') }}" defer></script>
+{% endblock %}
+
 {% block content %}
+  {% set count_label = ('1 result' if language == 'en' else '1 risultato') if result_count == 1 else result_count ~ ' ' ~ labels['results']|lower %}
   <section class="page-heading">
     <div class="container">
       <p class="section-kicker">{{ labels["kicker"] }}</p>
@@ -15,73 +20,108 @@
         <section class="chooser-filters">
           <div class="chooser-filters__heading">
             <h2>{{ labels["filters"] }}</h2>
-            <a href="{{ url_for_connector_chooser(language) }}">{{ labels["clear"] }}</a>
+            <div class="chooser-search">
+              <label class="visually-hidden" for="q">{{ labels["search"] }}</label>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+              </svg>
+              <input class="form-control" id="q" name="q" type="search" value="{{ search }}" placeholder="{{ labels['search'] }}">
+            </div>
+            <a href="{{ url_for_connector_chooser(language) }}" data-clear>{{ labels["clear"] }}</a>
           </div>
           <div class="chooser-filter-grid">
-            <div class="chooser-filter">
-              <label class="form-label" for="q">{{ labels["search"] }}</label>
-              <input class="form-control" id="q" name="q" type="search" value="{{ search }}">
-            </div>
-            {% for key, filter_labels in filters %}
+            {% for key, filter_labels in filters.items() %}
               <div class="chooser-filter">
                 <label class="form-label" for="{{ key }}">{{ filter_labels[language] }}</label>
-                <select class="form-select" id="{{ key }}" name="{{ key }}">
-                  <option value=""></option>
-                  {% for option in filter_options[key] %}
-                    <option value="{{ option }}" {% if selected_filters[key] == option %}selected{% endif %}>{{ option }}</option>
+                {% set unavailable = not filter_options[key] and not selected_filters[key] %}
+                <select class="form-select" id="{{ key }}" name="{{ key }}" {% if unavailable %}disabled{% endif %}>
+                  <option value="">{% if unavailable %}{{ labels["unavailable"] }}{% else %}{{ labels["any"] }} ({{ any_counts[key] }}){% endif %}</option>
+                  {% if selected_filters[key] and selected_filters[key] not in filter_options[key] %}
+                    <option value="{{ selected_filters[key] }}" selected>{{ attribute_text(key, selected_filters[key], language) }} (0)</option>
+                  {% endif %}
+                  {% for option, count in filter_options[key].items() %}
+                    <option value="{{ option }}" {% if selected_filters[key] == option %}selected{% endif %}>{{ attribute_text(key, option, language) }} ({{ count }})</option>
                   {% endfor %}
                 </select>
               </div>
             {% endfor %}
           </div>
           <div class="chooser-filter-actions">
-            <button class="btn btn-primary" type="submit">{{ labels["apply"] }}</button>
+            <span role="status" data-loading="{{ labels['loading'] }}" data-error="{{ labels['error'] }}">{{ count_label }}</span>
+            <button class="btn btn-primary" type="submit" data-view="{{ labels['view'] }}">{{ labels["apply"] }}</button>
           </div>
         </section>
 
-        <section class="chooser-results">
+        <section class="chooser-results" id="chooser-results" tabindex="-1" aria-labelledby="results-heading">
           <div class="chooser-results__heading">
             <div>
-              <h2>{{ labels["results"] }}</h2>
-              <p>{{ result_count }} {{ labels["results"]|lower }}</p>
+              <h2 id="results-heading">{{ labels["results"] }}</h2>
+              <p>{{ count_label }}{% if result_photos %} · {{ labels["photo_note"] }}{% endif %}</p>
             </div>
-            {% if result_count > 200 %}
-              <span>{{ labels["limited"] }}</span>
+            {% if page_count > 1 %}
+              <span>{{ labels.page }} {{ page_number }} / {{ page_count }}</span>
             {% endif %}
           </div>
 
           {% if parts %}
-            <div class="table-responsive chooser-table">
+            <div class="table-responsive chooser-table{% if result_photos %} chooser-table--photos{% endif %}">
               <table class="table align-middle">
                 <thead>
                   <tr>
                     <th>{{ labels["part_number"] }}</th>
                     <th>{{ labels["item_code"] }}</th>
                     <th>{{ labels["manufacturer"] }}</th>
-                    <th>{{ filters[0][1][language] }}</th>
-                    <th>{{ filters[2][1][language] }}</th>
-                    <th>{{ filters[5][1][language] }}</th>
-                    <th>{{ filters[3][1][language] }}</th>
-                    <th>{{ filters[8][1][language] }}</th>
+                    <th>{{ filters["series"][language] }}</th>
+                    <th>{{ filters["shell_style"][language] }}</th>
+                    <th>{{ filters["layout"][language] }}</th>
+                    <th>{{ filters["contact_gender"][language] }}</th>
+                    <th>{{ filters["plating"][language] }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {% for part in parts %}
                     {% set attributes = result_attributes[part.id] %}
+                    {% set photo = result_photos.get(part.id) %}
                     <tr>
-                      <td><strong><a href="{{ url_for_part(language, part.normalized_part_number) }}">{{ part.display_part_number }}</a></strong></td>
+                      <td>
+                        <a class="chooser-part" href="{{ url_for_part(language, part.normalized_part_number) }}">
+                          {% if photo %}
+                            <img src="{{ photo.url }}" width="60" height="48" loading="lazy" decoding="async"
+                                 alt="{{ '' if photo.series_only else photo.caption }}" title="{{ photo.caption }}. {{ photo.note }}">
+                          {% endif %}
+                          <span>
+                            <strong>{{ part.display_part_number }}</strong>
+                            {% if photo and photo.series_only %}<small>{{ photo.caption }}</small>{% endif %}
+                          </span>
+                        </a>
+                      </td>
                       <td>{{ part.item_code }}</td>
-                      <td>{{ part.manufacturer.name if part.manufacturer else attributes.get('manufacturer', '') }}</td>
+                      <td>{{ part.manufacturer.name if part.manufacturer else attribute_text('manufacturer', attributes.get('manufacturer') or 'Not specified', language) }}</td>
                       <td>{{ attributes.get('series', '') }}</td>
-                      <td>{{ attributes.get('shell_style', '') }}</td>
+                      <td>{{ attribute_text('shell_style', attributes.get('shell_style', ''), language) }}</td>
                       <td>{{ attributes.get('layout', '') }}</td>
-                      <td>{{ attributes.get('contact_gender', '') }}</td>
-                      <td>{{ attributes.get('plating', '') }}</td>
+                      <td>{{ attribute_text('contact_gender', attributes.get('contact_gender', ''), language) }}</td>
+                      <td>{{ attribute_text('plating', attributes.get('plating', ''), language) }}</td>
                     </tr>
                   {% endfor %}
                 </tbody>
               </table>
             </div>
+            {% if page_count > 1 %}
+              <nav aria-label="{{ labels.pagination }}" class="chooser-pages">
+                {% for number, href in page_links.items() %}
+                  {% if not loop.first and number > loop.previtem[0] + 1 %}
+                    <span aria-hidden="true">…</span>
+                  {% endif %}
+                  {% if number == page_number %}
+                    <strong aria-current="page">{{ number }}</strong>
+                  {% else %}
+                    <a href="{{ href }}" aria-label="{{ labels.page }} {{ number }}"
+                       {% if number == page_number - 1 %}rel="prev"{% elif number == page_number + 1 %}rel="next"{% endif %}>{{ number }}</a>
+                  {% endif %}
+                {% endfor %}
+              </nav>
+            {% endif %}
           {% else %}
             <div class="chooser-empty">
               <h3>{{ labels["no_results"] }}</h3>

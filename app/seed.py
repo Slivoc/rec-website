@@ -4,6 +4,7 @@ from .models import (
     HomePageTranslation,
     Manufacturer,
     ProductLine,
+    ProductLineTranslation,
     QualityPage,
     QualityPageTranslation,
     RecBrandedProductsPage,
@@ -25,26 +26,11 @@ def seed_demo_content():
         ensure_rec_branded_products_page()
         return
 
-    amphenol = Manufacturer(
-        name="Amphenol",
-        slug="amphenol",
-        website_url="https://www.amphenol.com/",
-        sort_order=10,
-    )
-    amphenol.translations = [
-        manufacturer_translation(
-            "en",
-            "Amphenol connectors",
-            "Circular, rectangular, and high-reliability connector ranges.",
-            "REC supports Amphenol connector families for demanding industrial, aerospace, defence, and transport applications.",
-        ),
-        manufacturer_translation(
-            "it",
-            "Connettori Amphenol",
-            "Gamme di connettori circolari, rettangolari e ad alta affidabilita.",
-            "REC supporta famiglie di connettori Amphenol per applicazioni industriali, aerospaziali, difesa e trasporto.",
-        ),
-    ]
+    from .manufacturer_content import ensure_manufacturer_pages
+    from .connector_style_content import ensure_connector_style_pages
+
+    manufacturers = ensure_manufacturer_pages()
+    styles = ensure_connector_style_pages()
 
     rec = Manufacturer(
         name="REC Connectors",
@@ -67,30 +53,7 @@ def seed_demo_content():
         ),
     ]
 
-    mil5015 = ConnectorStyle(
-        name="MIL-C-5015",
-        standard_code="MIL-C-5015",
-        slug="mil-c-5015",
-        sort_order=10,
-    )
-    mil5015.translations = [
-        connector_style_translation(
-            "en",
-            "MIL-C-5015 style connectors",
-            "Rugged circular connectors for power and signal applications.",
-            "MIL-C-5015 style connectors are widely used where robust coupling, reliable contacts, and established layouts are required.",
-            "Established insert arrangements\nRugged threaded coupling\nPower and signal configurations",
-            "Industrial equipment\nRail and transport\nDefence systems",
-        ),
-        connector_style_translation(
-            "it",
-            "Connettori stile MIL-C-5015",
-            "Connettori circolari robusti per applicazioni di potenza e segnale.",
-            "I connettori stile MIL-C-5015 sono utilizzati quando servono accoppiamento robusto, contatti affidabili e configurazioni consolidate.",
-            "Configurazioni inserti consolidate\nAccoppiamento filettato robusto\nVersioni potenza e segnale",
-            "Apparecchiature industriali\nFerroviario e trasporti\nSistemi difesa",
-        ),
-    ]
+    mil5015 = styles["mil-c-5015"]
 
     rms = ProductLine(
         name="REC RMS",
@@ -108,7 +71,7 @@ def seed_demo_content():
             "Designed according to MIL-C-5015 requirements\nCompatible with MS310, CA310, 97310, and other commercial equivalents\nThreaded coupling for secure mating\nSolder or crimp contact termination\nSilver, gold, and thermocouple contact options\nRoHS-compliant plating options available",
             "Military equipment\nIndustrial machinery\nTransport systems\nElectronic equipment requiring environmental protection\nReplacement and equivalent connector sourcing",
             "Contact termination | Solder or crimp\nMating style | Threaded\nIP rating | IP67 with PHM adapter\nMIL equivalent | MS310",
-            "Plugs | RMS3106 | Straight plug | Yes | MS3106 | https://rec-connectors.com/wp-content/uploads/2020/07/RMS3106-b-150x150.png\nPlugs | RMS3108 | 90 degree plug | Yes | MS3108 | https://rec-connectors.com/wp-content/uploads/2020/07/RMS18-a-150x150.png\nReceptacles | RMS3100 | Wall mount receptacle | Yes | MS3100 |\nReceptacles | RMS3101 | In-line receptacle | Yes | MS3101 | https://rec-connectors.com/wp-content/uploads/2020/07/RMS3101-b-150x150.png\nReceptacles | RMS3102 | Box mount receptacle | No | MS3102 | https://rec-connectors.com/wp-content/uploads/2020/07/RS3102-b-150x150.png",
+            "Plugs | RMS3106 | Straight plug | Yes | MS3106 | images/products/RMS/New squared/RMS3106 b.png\nPlugs | RMS3108 | 90 degree plug | Yes | MS3108 | images/products/RMS/New squared/RMS18 a.png\nReceptacles | RMS3100 | Wall mount receptacle | Yes | MS3100 |\nReceptacles | RMS3101 | In-line receptacle | Yes | MS3101 | images/products/RMS/New squared/RMS3101 b.png\nReceptacles | RMS3102 | Box mount receptacle | No | MS3102 | images/products/RMS/New squared/RS3102 b.png",
             "A | Includes backshell for cable clamp.\nAR | Insert and grommet with grommet nut.\nF | Includes insulating grommet, backshell, and class A cable clamp MS3057.\nGR | Includes wire sealing grommet and backshell with rotating clamp nut for heat shrink tubing.\nR | Includes insulating grommet and backshell for use with individual wires.\nA...CGM | Includes a CGM cable clamp for shielded or unshielded cables. No grommet supplied.\nA...PG | Backshell for use with PG cable glands, not included.\nA...M | Backshell for use with metric cable glands, not included.\nOmitted | Connector without backshell.",
             "Standard | Cadmium olive drab\n22 | Cadmium-free zinc-cobalt plating, olive drab finish\n23 | Electrolytic nickel plated hardware, RoHS compliant\n24 | Cadmium-free zinc-cobalt plating, black finish, RoHS compliant",
             "Download RMS catalogue | https://www.rec-connectors.com/wp-content/uploads/2020/07/RMS_compressed-002.pdf",
@@ -121,7 +84,7 @@ def seed_demo_content():
             "Progettati secondo i requisiti MIL-C-5015\nCompatibili con MS310, CA310, 97310 e altri equivalenti commerciali\nAccoppiamento filettato sicuro\nTerminazione contatti a saldare o crimpare\nOpzioni contatti argento, oro e termocoppia\nFiniture RoHS compliant disponibili",
             "Apparecchiature militari\nMacchinari industriali\nSistemi di trasporto\nApparecchiature elettroniche che richiedono protezione ambientale\nSourcing di connettori equivalenti e sostitutivi",
             "Terminazione contatti | Saldare o crimpare\nTipo accoppiamento | Filettato\nGrado IP | IP67 con adattatore PHM\nEquivalente MIL | MS310",
-            "Spine | RMS3106 | Spina diritta | Si | MS3106 | https://rec-connectors.com/wp-content/uploads/2020/07/RMS3106-b-150x150.png\nSpine | RMS3108 | Spina 90 gradi | Si | MS3108 | https://rec-connectors.com/wp-content/uploads/2020/07/RMS18-a-150x150.png\nPrese | RMS3100 | Presa da parete | Si | MS3100 |\nPrese | RMS3101 | Presa volante | Si | MS3101 | https://rec-connectors.com/wp-content/uploads/2020/07/RMS3101-b-150x150.png\nPrese | RMS3102 | Presa da pannello/scatola | No | MS3102 | https://rec-connectors.com/wp-content/uploads/2020/07/RS3102-b-150x150.png",
+            "Spine | RMS3106 | Spina diritta | Si | MS3106 | images/products/RMS/New squared/RMS3106 b.png\nSpine | RMS3108 | Spina 90 gradi | Si | MS3108 | images/products/RMS/New squared/RMS18 a.png\nPrese | RMS3100 | Presa da parete | Si | MS3100 |\nPrese | RMS3101 | Presa volante | Si | MS3101 | images/products/RMS/New squared/RMS3101 b.png\nPrese | RMS3102 | Presa da pannello/scatola | No | MS3102 | images/products/RMS/New squared/RS3102 b.png",
             "A | Include backshell per serracavo.\nAR | Inserto e gommino con dado gommino.\nF | Include gommino isolante, backshell e serracavo classe A MS3057.\nGR | Include gommino di tenuta fili e backshell con dado rotante per guaina termorestringente.\nR | Include gommino isolante e backshell per uso con fili singoli.\nA...CGM | Include serracavo CGM per cavi schermati o non schermati. Gommino non fornito.\nA...PG | Backshell per pressacavi PG, non inclusi.\nA...M | Backshell per pressacavi metrici, non inclusi.\nOmitted | Connettore senza backshell.",
             "Standard | Cadmio olive drab\n22 | Placcatura zinco-cobalto senza cadmio, finitura olive drab\n23 | Hardware nichelato elettrolitico, RoHS compliant\n24 | Placcatura zinco-cobalto senza cadmio, finitura nera, RoHS compliant",
             "Scarica catalogo RMS | https://www.rec-connectors.com/wp-content/uploads/2020/07/RMS_compressed-002.pdf",
@@ -146,7 +109,24 @@ def seed_demo_content():
         ),
     ]
 
-    db.session.add_all([rec, amphenol, mil5015, rms, about])
+    db.session.add_all([rec, mil5015, rms, about])
+    # On an empty database the earlier content migrations have no imported
+    # series to populate. Supply just the records those migrations require.
+    db.session.add_all([
+        ProductLine(name="RB", slug="rb", manufacturer=rec, connector_style=mil5015, public_enabled=False),
+        ProductLine(name="RPT", slug="rpt", manufacturer=rec, connector_style=styles["26482-i"], public_enabled=False),
+    ])
+    for slug in ("sp", "sy", "wa22"):
+        db.session.add(ProductLine(
+            name=slug.upper(),
+            slug=slug,
+            manufacturer=manufacturers["weipu"],
+            connector_style=styles["waterproof-circular"],
+            translations=[
+                ProductLineTranslation(language=language, title=f"Weipu {slug.upper()}")
+                for language in ("en", "it")
+            ],
+        ))
     db.session.commit()
     ensure_custom_d38999_product_line()
     ensure_rec_branded_products_page()
@@ -446,30 +426,9 @@ def ensure_custom_d38999_product_line():
 
     d38999 = ConnectorStyle.query.filter_by(slug="mil-dtl-38999").first()
     if d38999 is None:
-        d38999 = ConnectorStyle(
-            name="MIL-DTL-38999",
-            standard_code="MIL-DTL-38999",
-            slug="mil-dtl-38999",
-            sort_order=20,
-        )
-        d38999.translations = [
-            connector_style_translation(
-                "en",
-                "MIL-DTL-38999 style connectors",
-                "High-reliability circular connectors for military and harsh environment applications.",
-                "MIL-DTL-38999 style connectors are used where compact, rugged, high-density circular connector performance is required.",
-                "High-reliability circular connector platform\nSeries I, II, and III customization options\nSuitable for harsh environment requirements",
-                "Military systems\nAerospace equipment\nMarine and rugged industrial applications",
-            ),
-            connector_style_translation(
-                "it",
-                "Connettori stile MIL-DTL-38999",
-                "Connettori circolari ad alta affidabilita per applicazioni militari e ambienti severi.",
-                "I connettori stile MIL-DTL-38999 sono utilizzati dove servono prestazioni compatte, robuste e ad alta densita.",
-                "Piattaforma circolare ad alta affidabilita\nOpzioni custom per Serie I, II e III\nAdatti ad ambienti severi",
-                "Sistemi militari\nApparecchiature aerospaziali\nApplicazioni marine e industriali robuste",
-            ),
-        ]
+        from .connector_style_content import new_connector_style
+
+        d38999 = new_connector_style("mil-dtl-38999")
         db.session.add(d38999)
 
     product_line = ProductLine.query.filter_by(slug="custom-d38999").first()
@@ -563,21 +522,6 @@ def manufacturer_translation(language, title, short, main):
     )
 
 
-def connector_style_translation(language, title, short, main, features, applications):
-    from .models import ConnectorStyleTranslation
-
-    return ConnectorStyleTranslation(
-        language=language,
-        title=title,
-        short_description=short,
-        main_description=main,
-        key_features=features,
-        applications=applications,
-        seo_title=title,
-        seo_description=short,
-    )
-
-
 def product_line_translation(
     language,
     title,
@@ -591,8 +535,6 @@ def product_line_translation(
     platings="",
     downloads="",
 ):
-    from .models import ProductLineTranslation
-
     return ProductLineTranslation(
         language=language,
         title=title,

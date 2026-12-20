@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_style_links.html" import style_links with context %}
+
+{% block content %}
+  <section class="page-heading style-heading">
+    <div class="container">
+      <div class="row align-items-center justify-content-between g-4">
+        <div class="col-lg-7">
+          <p class="section-kicker">REC Connectors</p>
+          <h1>{{ sections.connector_styles.labels[language] }}</h1>
+          <p class="lead mb-0">{{ intro }}</p>
+        </div>
+        <div class="col-md-8 col-lg-4">
+          <form action="{{ url_for_connector_chooser(language) }}" role="search">
+            <label class="form-label fw-semibold text-white" for="part-search">
+              {{ "Already have a part number?" if language == "en" else "Hai già un codice parte?" }}
+            </label>
+            <div class="input-group">
+              <input class="form-control" id="part-search" name="q" type="search" required
+                     placeholder="{{ 'Enter part number' if language == 'en' else 'Inserisci il codice parte' }}">
+              <button class="btn btn-primary" type="submit">{{ "Search" if language == "en" else "Cerca" }}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="content-band style-directory">
+    <div class="container">
+      <div class="row g-4">
+        {% for item in items %}
+          {% set translation = item.translation(language) %}
+          {% set image = public_media_url(item.preview_image_path) %}
+          <div class="col-md-6 col-xl-4">
+            <article class="style-card h-100">
+              <a class="style-card__main" href="{{ url_for_section('connector_styles', language, item.slug) }}">
+                {% if image %}
+                  <div class="style-image">
+                    <img src="{{ image }}" alt="" {% if loop.index > 3 %}loading="lazy"{% endif %}>
+                  </div>
+                {% endif %}
+                <h2>{{ translation.title or item.name }}<span aria-hidden="true">&rarr;</span></h2>
+                {% if item.standard_code and item.standard_code not in translation.title %}
+                  <small class="text-muted d-block mb-2">{{ "Reference" if language == "en" else "Riferimento" }} {{ item.standard_code }}</small>
+                {% endif %}
+                {% if translation.short_description %}<p>{{ translation.short_description }}</p>{% endif %}
+              </a>
+              {{ style_links(item, compact=true) }}
+            </article>
+          </div>
+        {% else %}
+          <p>{{ "No connector styles have been published yet." if language == "en" else "Non è ancora stato pubblicato alcun tipo di connettore." }}</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

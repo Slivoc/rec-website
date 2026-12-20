@@ -5,7 +5,7 @@ Source files:
 - docs/migration/source_pages/en-portfolio-rec-rpt-series.json
 """
 
-from .models import ProductLine, ProductLineTranslation, db
+from .models import Industry, ProductLine, ProductLineIndustry, ProductLineTranslation, db
 
 
 RPT_LAYOUTS = """8-2 | I | 2 | 20 | 58 | 122 | - | -
@@ -40,7 +40,7 @@ RPT_LAYOUTS = """8-2 | I | 2 | 20 | 58 | 122 | - | -
 
 RPT_SHELL_STYLES_EN = """Plugs | RPT16 | Straight plug | Yes | MS3116 | images/products/RPT/New RPT/Mauro first attempt/RPT16.png
 Plugs | RPT15 | Straight plug | Yes | MS3115 | images/products/RPT/New RPT/Mauro first attempt/RPT15.png
-Plugs | RPT18 | 90 degree plug | Yes | MS3118 | images/products/RPT/RPT18.png
+Plugs | RPT18 | 90 degree plug | Yes | MS3118 |
 Receptacles | RPT10 | Wall mount receptacle | Yes | MS3110 | images/products/RPT/New RPT/Mauro first attempt/RPT10.png
 Receptacles | RPT11 | In-line receptacle | Yes | MS3111 | images/products/RPT/New RPT/Mauro first attempt/RPT11.png
 Receptacles | RPT12 | Box mount receptacle | No | MS3112 | images/products/RPT/New RPT/Mauro first attempt/RPT12.png
@@ -49,7 +49,7 @@ Receptacles | RPT17 | Jam nut receptacle | No | MS3114 | images/products/RPT/New
 
 RPT_SHELL_STYLES_IT = """Spine | RPT16 | Spina diritta | Sì | MS3116 | images/products/RPT/New RPT/Mauro first attempt/RPT16.png
 Spine | RPT15 | Spina diritta | Sì | MS3115 | images/products/RPT/New RPT/Mauro first attempt/RPT15.png
-Spine | RPT18 | Spina a 90 gradi | Sì | MS3118 | images/products/RPT/RPT18.png
+Spine | RPT18 | Spina a 90 gradi | Sì | MS3118 |
 Prese | RPT10 | Presa da parete | Sì | MS3110 | images/products/RPT/New RPT/Mauro first attempt/RPT10.png
 Prese | RPT11 | Presa volante | Sì | MS3111 | images/products/RPT/New RPT/Mauro first attempt/RPT11.png
 Prese | RPT12 | Presa da pannello | No | MS3112 | images/products/RPT/New RPT/Mauro first attempt/RPT12.png
@@ -128,6 +128,36 @@ RPT_CONTENT = {
         "seo_description": "Connettori circolari miniaturizzati REC RPT a baionetta compatibili con MIL-C-26482 Serie 1 e famiglie MS311 e MS312.",
     },
 }
+
+
+def add_rpt_industry_badges():
+    """Add RPT applications once, preserving existing badges and staff captions."""
+    rpt = ProductLine.query.filter_by(slug="rpt").first()
+    if rpt is None:
+        return
+
+    badges = [
+        ("defence", "Defence", "MS311 and MS312", "MS311 e MS312"),
+        ("industrial-equipment", "Industrial equipment", "Control systems", "Sistemi di controllo"),
+        ("compact-electronics", "Compact electronics", "Up to 61 contacts", "Fino a 61 contatti"),
+        ("harsh-environments", "Harsh environments", "IP67 with PHM adapter", "IP67 con adattatore PHM"),
+    ]
+    linked = {link.industry.slug for link in rpt.industry_links}
+    for index, (slug, name, en, it) in enumerate(badges, start=1):
+        if slug in linked:
+            continue
+        industry = Industry.query.filter_by(slug=slug).first()
+        if industry is None:
+            industry = Industry(
+                slug=slug,
+                name=name,
+                icon_path=f"images/industries/outline/{slug}.svg",
+                sort_order=index * 10,
+            )
+            db.session.add(industry)
+        rpt.industry_links.append(ProductLineIndustry(
+            industry=industry, sort_order=index * 10, tagline_en=en, tagline_it=it,
+        ))
 
 
 def apply_rpt_series_content():

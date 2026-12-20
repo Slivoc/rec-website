@@ -1,0 +1,17 @@
+{% macro style_links(style, compact=false) %}
+  {% set series = series_by_style[style.id] %}
+  {% set manufacturers = style.related_manufacturers | selectattr('public_enabled') | selectattr('show_in_list') | list %}
+  {% for key, links in [('series', series), ('manufacturers', manufacturers)] %}
+    {% if links and not (compact and series and key == 'manufacturers') %}
+      <div class="style-links">
+        <span>{{ sections[key].labels[language] }}</span>
+        {% for link in links %}
+          {% set short_label = compact and links | length > 1 %}
+          <a href="{{ url_for_section(key, language, link.slug) }}">
+            {{ link.title if key == 'series' and link.title and not short_label else link.name }}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endfor %}
+{% endmacro %}

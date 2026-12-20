@@ -19,6 +19,26 @@
       {% endfor %}
     </div>
 
+    {% if content_type == "connector-styles" %}
+      {% set selected_ids = item.related_manufacturers | map(attribute='id') | list %}
+      <details class="admin-form-section" id="related-manufacturers">
+        <summary class="fw-semibold">
+          {{ admin_t('Related manufacturers') }}
+          (<output aria-label="{{ admin_t('Selected manufacturers') }}">{{ selected_ids | length }}</output>)
+        </summary>
+        <div class="admin-checkbox-grid mt-3">
+          {% for manufacturer_id, name in options.manufacturers %}
+            <label class="admin-check-card">
+              <input type="checkbox" name="related_manufacturer_ids" value="{{ manufacturer_id }}" {% if manufacturer_id in selected_ids %}checked{% endif %}>
+              {{ name }}
+            </label>
+          {% else %}
+            <p class="text-muted mb-0">{{ admin_t('Create manufacturers first, then select them here.') }}</p>
+          {% endfor %}
+        </div>
+      </details>
+    {% endif %}
+
     {% if content_type == "series" %}
       <section class="admin-form-section">
         <div class="admin-form-section__heading">
@@ -109,6 +129,13 @@
     </div>
   </form>
   <script>
+    {% if content_type == "connector-styles" %}
+      const manufacturers = document.getElementById("related-manufacturers");
+      manufacturers.addEventListener("change", function () {
+        manufacturers.querySelector("output").value = manufacturers.querySelectorAll("input:checked").length;
+      });
+    {% endif %}
+
     document.addEventListener("click", function (event) {
       const addButton = event.target.closest("[data-add-structured-row]");
       if (addButton) {
@@ -140,11 +167,21 @@
         <option value="{{ value }}" {% if item[form_field.name] == value %}selected{% endif %}>{{ label }}</option>
       {% endfor %}
     </select>
-  {% elif form_field.type == "file" %}
+  {% elif form_field.type in ["file", "image"] %}
     <label class="form-label" for="{{ form_field.name }}">{{ admin_t(form_field.label) }}</label>
     <input class="form-control" id="{{ form_field.name }}" name="{{ form_field.name }}" type="file" accept="{{ form_field.accept or 'image/*,.pdf' }}">
     {% if form_field.target and item[form_field.target] %}
-      <div class="form-text">{{ admin_t('Current file') }}: {{ item[form_field.target] }}</div>
+      {% if form_field.type == "image" %}
+        <div class="d-flex align-items-center gap-3 mt-2">
+          <img class="object-fit-contain" width="96" height="72" src="{{ public_media_url(item[form_field.target]) }}" alt="{{ admin_t('Current preview image') }}">
+          <label class="form-check">
+            <input class="form-check-input" type="checkbox" name="remove_{{ form_field.name }}">
+            {{ admin_t('Remove preview image') }}
+          </label>
+        </div>
+      {% else %}
+        <div class="form-text">{{ admin_t('Current file') }}: {{ item[form_field.target] }}</div>
+      {% endif %}
     {% endif %}
   {% else %}
     <label class="form-label" for="{{ form_field.name }}">{{ admin_t(form_field.label) }}</label>

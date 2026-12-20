@@ -1,0 +1,10 @@
+{% macro series_preview(item) %}
+  {% set preview = public_media_url(item.preview_image_path) %}
+  <span class="product-line-card-image" aria-hidden="true">
+    {% if preview %}
+      <img src="{{ preview }}" alt="" loading="lazy">
+    {% else %}
+      <span class="series-code">{{ item.name }}</span>
+    {% endif %}
+  </span>
+{% endmacro %}

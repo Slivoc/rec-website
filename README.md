@@ -46,6 +46,36 @@ tables, including the internal shared task list, without removing existing data.
 
 The application reads `DATABASE_URL` from `.env`. PostgreSQL is required for local development, demos, testing, and deployment. Do not use the SQLite fallback as a project database.
 
+## Search and launch
+
+Run `python -m flask --app run.py upgrade-db` and restart the application after
+deploying. The SEO migration only updates unchanged starter copy. Staff can edit
+each language’s SEO title and description in the existing page editors.
+
+Set `PUBLIC_BASE_URL` in the production environment to the final HTTPS origin
+without a path, for example `https://rec-connectors.com` if REC keeps that host.
+Use the same origin for the web server’s primary hostname. Leave it blank on
+localhost to generate links for the current preview. Flask returns
+`X-Robots-Tag: noindex` on localhost, 127.0.0.1, ::1, rec-demo.sproutt.io and admin
+routes. Check this before making another preview hostname public.
+
+Before submitting the production `/sitemap.xml` in Google Search Console:
+
+1. Check `/robots.txt` and the sitemap index on the production host. The index
+   lists translated content and public part numbers in batches of up to 50,000
+   per language. Private records and untranslated fallback pages are excluded.
+2. Check both homepages, a series, and a part page. Verify the HTTPS canonical,
+   reciprocal English and Italian links, and absence of a production `noindex`.
+   The English equivalent handles unmatched languages.
+3. Check a historic URL from `docs/migration/url_map.csv`. Keep the original
+   domain pointed at the new site or forward its paths and query strings.
+   The portfolio and category mapping lives in `app/seo.py`.
+
+The chooser links to every results page. Unfiltered pages have independent
+canonical URLs. Search and filter combinations use `noindex, follow` and keep
+their filters when switching language. The sitemap and indexing rules do not
+submit anything externally.
+
 ## Demo Server Updates
 
 The Vultr demo server uses the private GitHub repository as a read-only deployment source. After a reviewed change has been pushed to `main`, update the demo over SSH:
@@ -60,6 +90,7 @@ The update command refuses to overwrite tracked server changes, creates a Postgr
 
 - [Series and manufacturer consolidation](docs/notes/series-and-manufacturer-consolidation.md) explains why Series is the single canonical product-range concept, how manufacturers and parts were backfilled, the transitional database names, and the remaining cleanup work.
 - [Catalogue data sources](docs/notes/catalogue-data-sources.md) records the WordPress and ERP reconciliation rules.
+- [Connector portfolio review](docs/notes/connector-portfolio-audit.md) maps the old REC product menus to the new styles and series and lists the photos still needed.
 
 Public demo pages start at:
 
@@ -76,6 +107,45 @@ Public demo pages start at:
 - `/admin`
 - `/admin/team`
 - `/admin/quality`
+
+## Manufacturer pages
+
+Run `upgrade-db` on an existing REC installation to add the bilingual manufacturer
+profiles. Open `/admin/manufacturers` to edit the logo, website, English and
+Italian copy, and search metadata. Review the results at `/en/manufacturers`
+and `/it/produttori`. Repeating the upgrade preserves staff edits.
+
+Fujikura uses the existing DDK/Fujikura record (`ddk`). Its two series and
+Weipu’s five series appear automatically through their manufacturer links.
+The directory follows REC’s existing spellings for COMOSS and Electronic Links.
+
+## Connector styles
+
+Run `upgrade-db` to add the starter content and series links. Review the
+directory at `/en/connector-styles` and `/it/tipi-connettori`. Staff can change
+the photo, linked manufacturers, copy and SEO fields at `/admin/connector-styles`.
+To associate a series with a style, edit the series in `/admin/series`.
+
+Use the translated titles for public headings. Keep the underlying style name
+consistent with the catalogue value so the filtered part-number link works.
+The Micro-D preview comes from [AirBorn’s D-shaped connector range](https://learn.airborn.com/d-shaped-connectors).
+
+## Series photography
+
+Run `upgrade-db` to retire the RMS demo banner, replace known legacy shell
+thumbnails with local REC photos, and refresh the original industry icons.
+Existing custom image paths are preserved.
+
+In **Admin → Series**, leave **Hero image path** blank for the default layout.
+Series listed in `app/series_photos.py` use groups of REC photographs on a
+[shared backdrop](docs/notes/series-banner.md). Other series show the preview
+image, or the manufacturer logo if a product photo is unavailable. A distinct
+wide hero image uses the position and overlay settings.
+
+The Hermetic card in both the connector style and series directories opens
+the same photographic gallery. Edit it under **Admin → Series → Hermetic
+connectors**. The connector style record still supplies its directory card
+and catalogue relationships. Its previous detail URL redirects to the gallery.
 
 ## Current Phase 1 Scope
 

@@ -8,6 +8,7 @@ load_dotenv()
 
 class Config:
     BASE_DIR = Path(__file__).resolve().parent.parent
+    PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "").strip().rstrip("/")
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
     SQLALCHEMY_DATABASE_URI = os.environ.get(
         "DATABASE_URL",

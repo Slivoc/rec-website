@@ -1,0 +1,33 @@
+{% set industry_names_it = {
+  'Defence': 'Difesa', 'Industrial equipment': 'Macchinari industriali',
+  'Compact electronics': 'Elettronica compatta',
+  'Power systems': 'Sistemi di potenza', 'Harsh environments': 'Ambienti gravosi',
+  'Aerospace': 'Aerospazio',
+  'Automation': 'Automazione',
+  'Cable assemblies': 'Cablaggi',
+  'Data links': 'Trasmissione dati',
+  'Test equipment': 'Collaudo',
+  'Lighting': 'Illuminazione',
+  'Circuit boards': 'Circuiti stampati',
+  'Medical': 'Medicale',
+  'Vehicles': 'Veicoli',
+  'Signal connections': 'Segnali',
+  'Panel mounting': 'Montaggio a pannello',
+  'Shielding': 'Schermatura',
+  'Rail': 'Ferroviario', 'Welding': 'Saldatura'
+} %}
+<div class="rms-industries">
+  <div class="container rms-industry-row">
+    {% for link in industry_links %}
+      <div class="rms-industry">
+        {% if link.industry.icon_path %}
+          <img src="{{ public_media_url(link.industry.icon_path) }}" alt="">
+        {% endif %}
+        <div>
+          <strong>{{ industry_names_it.get(link.industry.name, link.industry.name) if language == 'it' else link.industry.name }}</strong>
+          {% if link.tagline(language) %}<span>{{ link.tagline(language) }}</span>{% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>

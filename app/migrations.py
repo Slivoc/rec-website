@@ -1,3 +1,5 @@
+from urllib.parse import unquote
+
 from sqlalchemy import func, select, update
 
 from .catalogue import normalize_manufacturer_name
@@ -5,6 +7,7 @@ from .models import (
     ConnectorStyle,
     ConnectorStyleTranslation,
     HomePageTranslation,
+    Industry,
     Manufacturer,
     ManufacturerAlias,
     ManufacturerTranslation,
@@ -29,6 +32,16 @@ WEIPU_SERIES_CONTENT_VERSION = "20260816_05_weipu_series_content"
 WEIPU_RANGE_REFRESH_VERSION = "20260816_06_weipu_range_refresh"
 DDK_SERIES_CONTENT_VERSION = "20260816_07_ddk_series_content"
 HERMETIC_CONTENT_VERSION = "20260910_01_hermetic_connectors"
+MANUFACTURER_PAGES_VERSION = "20261219_01_manufacturer_pages"
+CONNECTOR_STYLE_PAGES_VERSION = "20261219_02_connector_style_pages"
+LEGACY_PORTFOLIO_VERSION = "20261219_03_legacy_portfolio"
+RMS_PHOTOS_VERSION = "20261219_04_rms_photos"
+RPT_BADGES_VERSION = "20261219_05_rpt_badges"
+RMS_SHELL_PHOTOS_VERSION = "20261219_06_rms_shell_photos"
+SERIES_BADGES_VERSION = "20261219_07_series_badges"
+CHOOSER_CONTENT_VERSION = "20261219_08_chooser_content"
+SERIES_PHOTO_REPLACEMENTS_VERSION = "20261219_09_series_photo_replacements"
+SEO_COPY_VERSION = "20261219_10_seo_copy"
 
 
 def apply_pending_migrations():
@@ -95,7 +108,163 @@ def apply_pending_migrations():
         ensure_hermetic_content()
         messages.append("Hermetic connectors: brand-neutral bilingual page created.")
         db.session.add(SchemaMigration(version=HERMETIC_CONTENT_VERSION))
+    if MANUFACTURER_PAGES_VERSION not in applied:
+        from .manufacturer_content import ensure_manufacturer_pages
+
+        pages = ensure_manufacturer_pages()
+        messages.append(f"Manufacturers: {len(pages)} bilingual profiles checked.")
+        db.session.add(SchemaMigration(version=MANUFACTURER_PAGES_VERSION))
+    if CONNECTOR_STYLE_PAGES_VERSION not in applied:
+        from .connector_style_content import ensure_connector_style_pages
+
+        styles = ensure_connector_style_pages()
+        messages.append(f"Connector styles: {len(styles)} bilingual profiles checked.")
+        db.session.add(SchemaMigration(version=CONNECTOR_STYLE_PAGES_VERSION))
+    if LEGACY_PORTFOLIO_VERSION not in applied:
+        from .legacy_portfolio import add_portfolio_pages
+
+        add_portfolio_pages()
+        messages.append("REC portfolio: added missing connector styles and series.")
+        db.session.add(SchemaMigration(version=LEGACY_PORTFOLIO_VERSION))
+    if RMS_PHOTOS_VERSION not in applied:
+        migrate_rms_photos()
+        migrate_industry_icons()
+        messages.append("RMS: switched demo images to local product photographs.")
+        db.session.add(SchemaMigration(version=RMS_PHOTOS_VERSION))
+    if RPT_BADGES_VERSION not in applied:
+        from .rpt_content import add_rpt_industry_badges
+
+        add_rpt_industry_badges()
+        messages.append("RPT 26482: added bilingual industry badges.")
+        db.session.add(SchemaMigration(version=RPT_BADGES_VERSION))
+    if RMS_SHELL_PHOTOS_VERSION not in applied:
+        restore_rms_shell_photos()
+        messages.append("RMS: restored original shell style thumbnails.")
+        db.session.add(SchemaMigration(version=RMS_SHELL_PHOTOS_VERSION))
+    if SERIES_BADGES_VERSION not in applied:
+        from .series_badges import add_series_badges
+
+        add_series_badges()
+        messages.append("Series: added bilingual application badges.")
+        db.session.add(SchemaMigration(version=SERIES_BADGES_VERSION))
+    if CHOOSER_CONTENT_VERSION not in applied:
+        from .chooser_content import complete_chooser
+
+        totals = complete_chooser()
+        messages.append(f"Connector chooser: added {sum(totals.values())} missing attributes.")
+        db.session.add(SchemaMigration(version=CHOOSER_CONTENT_VERSION))
+    if SERIES_PHOTO_REPLACEMENTS_VERSION not in applied:
+        replace_retired_series_photos()
+        messages.append("Series: replaced or removed retired RB, RMS and RPT photographs.")
+        db.session.add(SchemaMigration(version=SERIES_PHOTO_REPLACEMENTS_VERSION))
+    if SEO_COPY_VERSION not in applied:
+        from .seo_content import update_seo_copy
+
+        update_seo_copy()
+        messages.append("SEO: updated bilingual starter titles and descriptions.")
+        db.session.add(SchemaMigration(version=SEO_COPY_VERSION))
     return messages
+
+
+def replace_retired_series_photos():
+    """Update only known image paths, retaining staff copy and custom photographs."""
+    root = "images/products/"
+    replacements = {}
+    for code in ("rb3100", "rb3101", "rb3102", "rb3106", "rb3107", "rb3108"):
+        photo = "" if code in ("rb3100", "rb3107") else f"{root}RB/enhanced/{code}.webp"
+        replacements[f"rb/removed bg/{code}-removebg-preview.png"] = photo
+        replacements[f"rb/150x150/{code}.png"] = photo
+        replacements[f"rb/new squared/{code}.jpg"] = photo
+    for code in ("rpt11", "rpt17", "rpt18"):
+        photo = "" if code == "rpt18" else f"{root}RPT/New RPT/Mauro first attempt/{code.upper()}.png"
+        replacements[f"rpt/{code}.png"] = photo
+        replacements[f"rpt/jpg/{code}.jpg"] = photo
+    for code in ("rms3100", "rms3101"):
+        photo = "" if code == "rms3100" else root + "RMS/New squared/RMS3101 b.png"
+        replacements[f"rms/{code}.png"] = photo
+        replacements[f"rms/{code}-removebg-preview.png"] = photo
+
+    def replacement(path):
+        normalized = unquote(path).replace("\\", "/").lower().lstrip("/")
+        key = normalized.removeprefix("assets/").removeprefix(root)
+        return replacements.get(key, path)
+
+    for series in ProductLine.query.all():
+        series.preview_image_path = replacement(series.preview_image_path)
+        series.hero_image_path = replacement(series.hero_image_path)
+        for translation in series.translations:
+            lines = translation.shell_styles.split("\n")
+            for index, line in enumerate(lines):
+                if line.count("|") != 5:
+                    continue
+                fields, _, path = line.rpartition("|")
+                photo = replacement(path.strip())
+                if photo != path.strip():
+                    lines[index] = fields + "|" + (" " + photo if photo else "")
+            translation.shell_styles = "\n".join(lines)
+
+
+def migrate_rms_photos():
+    """Retire the demo banner and known legacy thumbnails, leaving staff edits intact."""
+    rms = ProductLine.query.filter_by(slug="rec-rms").first()
+    if rms is None:
+        return
+    if rms.hero_image_path in {
+        "images/products/RMS/demo/rms-hero-background.png",
+        "images/products/RMS/demo/rms-hero-composite.png",
+        "images/products/RMS/demo/rms-hero-updated-background.png",
+    }:
+        rms.hero_image_path = ""
+
+    uploads = "https://rec-connectors.com/wp-content/uploads/2020/07/"
+    photos = {
+        uploads + "RMS3106-b-150x150.png": "RMS featured.png",
+        uploads + "RMS18-a-150x150.png": "RMS_3108-removebg-preview (1).png",
+        "/assets/images/products/RMS/New%20squared/RMS3100%20AI%20generated.png": "RMS3100-removebg-preview.png",
+        uploads + "RMS3101-b-150x150.png": "RMS3101-removebg-preview.png",
+        uploads + "RS3102-b-150x150.png": "RMS3102.png",
+    }
+    for translation in rms.translations:
+        for old_path, filename in photos.items():
+            translation.shell_styles = translation.shell_styles.replace(
+                old_path, "images/products/RMS/" + filename
+            )
+
+
+def restore_rms_shell_photos():
+    """Only replace the default RMS card images, preserving custom photos and copy."""
+    rms = ProductLine.query.filter_by(slug="rec-rms").first()
+    if rms is None:
+        return
+    root = "images/products/RMS/"
+    originals = {
+        root + "RMS featured.png": "RMS3106 b.png",
+        root + "RMS_3108-removebg-preview (1).png": "RMS18 a.png",
+        root + "RMS3101-removebg-preview.png": "RMS3101 b.png",
+        root + "RMS3102.png": "RS3102 b.png",
+    }
+    for translation in rms.translations:
+        lines = translation.shell_styles.split("\n")
+        for index, line in enumerate(lines):
+            photo = line.rsplit("|", 1)[-1].strip()
+            if line.count("|") == 5 and photo in originals:
+                lines[index] = line.replace(photo, root + "New squared/" + originals[photo])
+        translation.shell_styles = "\n".join(lines)
+
+
+def migrate_industry_icons():
+    demo = "images/products/RMS/demo/"
+    old_icons = {
+        "defence": demo + "industry-defence-transparent.png",
+        "industrial-equipment": demo + "industry-industrial-transparent.png",
+        "power-systems": demo + "industry-power-transparent.png",
+        "harsh-environments": demo + "industry-harsh-transparent.png",
+        "rail": "images/industries/rail.png",
+        "welding": "images/industries/welding.png",
+    }
+    for industry in Industry.query.filter(Industry.slug.in_(old_icons)).all():
+        if industry.icon_path == old_icons[industry.slug]:
+            industry.icon_path = f"images/industries/outline/{industry.slug}.svg"
 
 
 def migrate_series_relationships():

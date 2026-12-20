@@ -1,0 +1,53 @@
+{% macro detail_header(image='', visual='product', banner='', alt='', photos=none) %}
+  <header class="detail-hero{% if banner %} detail-hero--banner{% endif %}">
+    {% if banner %}
+      <img class="detail-hero__backdrop" src="{{ banner }}" alt="" fetchpriority="high"
+           style="object-position: {{ item.hero_image_position }}; opacity: {{ 1 - item.hero_overlay_strength / 100 }};">
+    {% endif %}
+    <div class="container detail-hero__inner">
+      <div class="detail-hero__copy">
+        <a class="section-kicker" href="{{ url_for_section(section_key, language) }}">{{ sections[section_key].labels[language] }}</a>
+        <h1>{{ translation.title or item.name }}</h1>
+        {% if translation.short_description %}
+          <p class="lead">{{ translation.short_description }}</p>
+        {% endif %}
+        {% if caller is defined %}{{ caller() }}{% endif %}
+      </div>
+      {% if photos %}
+        <div class="series-products">
+          {% for code, path, weight, inset in photos %}
+            {% set src = public_media_url(path) %}
+            <div class="series-product" style="--weight: {{ weight }}; --inset: {{ inset }}%;">
+              <img class="series-product__photo" src="{{ src }}" alt="{{ code }}" fetchpriority="high">
+              <img class="series-product__reflection" src="{{ src }}" alt="" aria-hidden="true">
+            </div>
+          {% endfor %}
+        </div>
+      {% elif image %}
+        <div class="{{ 'manufacturer-logo-frame' if visual == 'logo' else 'detail-hero__photo style-image' }}">
+          <img src="{{ image }}" alt="{{ alt or item.name }}" fetchpriority="high">
+        </div>
+      {% endif %}
+    </div>
+  </header>
+{% endmacro %}
+
+{% macro detail_list(heading, lines, anchor='') %}
+  {% if lines %}
+    <h2 class="detail-section-heading"{% if anchor %} id="{{ anchor }}"{% endif %}>{{ heading }}</h2>
+    <ul class="detail-list">
+      {% for line in lines.splitlines() if line %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+{% endmacro %}
+
+{% macro series_list(anchor, heading, lines) %}
+  {% if lines %}
+    <section class="series-row" id="{{ anchor }}">
+      <h2>{{ heading }}</h2>
+      <ul class="series-list">
+        {% for line in lines.splitlines() if line.strip() %}<li>{{ line }}</li>{% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endmacro %}

@@ -3,16 +3,30 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ title or "REC Connectors" }}</title>
-    {% if meta_description %}
-      <meta name="description" content="{{ meta_description }}">
+    <title>{{ title }}</title>
+    <meta name="description" content="{{ meta_description }}">
+    <meta name="robots" content="{{ 'noindex, follow' if noindex else 'max-image-preview:large' }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {% for lang, href in alternates.items() %}
+      <link rel="alternate" hreflang="{{ lang }}" href="{{ href }}">
+    {% endfor %}
+    {% if alternates.en %}
+      <link rel="alternate" hreflang="x-default" href="{{ alternates.en }}">
     {% endif %}
-    {% if canonical_url %}
-      <link rel="canonical" href="{{ canonical_url }}">
-    {% endif %}
-    {% if alternate_url %}
-      <link rel="alternate" href="{{ alternate_url }}" hreflang="{{ 'it' if language == 'en' else 'en' }}">
-    {% endif %}
+    <meta property="og:site_name" content="REC Connectors">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="{{ 'it_IT' if language == 'it' else 'en_GB' }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:title" content="{{ title }}">
+    <meta property="og:description" content="{{ meta_description }}">
+    <meta property="og:image" content="{{ share_image }}">
+    <meta property="og:image:alt" content="{{ image_alt }}">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ title }}">
+    <meta name="twitter:description" content="{{ meta_description }}">
+    <meta name="twitter:image" content="{{ share_image }}">
+    <meta name="twitter:image:alt" content="{{ image_alt }}">
+    <script type="application/ld+json">{{ page_schema | tojson }}</script>
     {% block head_extra %}{% endblock %}
     <link rel="icon" href="{{ url_for('public.asset_file', filename='brand/favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,7 +70,7 @@
               <li class="nav-item"><a class="nav-link" href="{{ url_for('public.standard_page', language=language, slug=page.slug) }}">{{ nav_translation.nav_label or nav_translation.title }}</a></li>
             {% endfor %}
             <li class="nav-item ms-lg-3">
-              <a class="btn btn-sm btn-outline-primary btn-on-light" href="{{ alternate_url or url_for('public.home', language='it' if language == 'en' else 'en') }}">{{ "IT" if language == "en" else "EN" }}</a>
+              <a class="btn btn-sm btn-outline-primary btn-on-light" data-language-switch href="{{ alternate_url or url_for('public.home', language='it' if language == 'en' else 'en') }}">{{ "IT" if language == "en" else "EN" }}</a>
             </li>
           </ul>
         </div>

@@ -161,12 +161,25 @@ class ManufacturerTranslation(db.Model, TranslationMixin):
     manufacturer = db.relationship("Manufacturer", back_populates="translations")
 
 
+connector_style_manufacturers = db.Table(
+    "connector_style_manufacturers",
+    db.Column("connector_style_id", db.ForeignKey("connector_styles.id", ondelete="CASCADE"), primary_key=True),
+    db.Column("manufacturer_id", db.ForeignKey("manufacturers.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
 class ConnectorStyle(db.Model, TimestampMixin):
     __tablename__ = "connector_styles"
 
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(180), nullable=False)
     standard_code = db.Column(db.String(120), nullable=False, default="")
+    preview_image_path = db.Column(db.String(500), nullable=False, default="")
+    related_manufacturers = db.relationship(
+        "Manufacturer",
+        secondary=connector_style_manufacturers,
+        order_by="Manufacturer.name",
+    )
     slug = db.Column(db.String(180), unique=True, nullable=False, index=True)
     public_enabled = db.Column(db.Boolean, default=True, nullable=False)
     show_in_list = db.Column(db.Boolean, default=True, nullable=False)
